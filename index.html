@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
+<link rel="preload" as="image" href="mail-van.webp">
 
 <style>
 :root{color-scheme:dark;--sky:#16213f;--sky2:#2c3a6b;--wood:#6b4a32;--wood2:#8a6243;--paper:#f3e7cf;--ink:#f6f1e4;--lamp:#ffcf70}
@@ -129,7 +130,20 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
 .wide-label .box .stamp{width:clamp(17px,calc(var(--h)*.66),27px);height:clamp(17px,calc(var(--h)*.66),27px);flex:none}
 .wide-label .box .town{margin-top:0;font-size:clamp(12px,calc(var(--w)*.133),15px);max-width:calc(100% - 32px)}
 .wide-label .box .tag{top:0;right:2px}
-@media(max-width:350px){.box .town{max-width:100%;padding-inline:1px;letter-spacing:-.055em}}</style>
+@media(max-width:350px){.box .town{max-width:100%;padding-inline:1px;letter-spacing:-.055em}}
+.mail-van{position:fixed;z-index:4;width:clamp(110px,32vw,184px);height:auto;display:block;
+  filter:drop-shadow(0 4px 5px #090b11c0);animation:mail-depart 1.15s ease-in forwards}
+@keyframes mail-depart{
+  0%{transform:translate3d(-9px,-100%,0);opacity:0}
+  15%{transform:translate3d(0,-100%,0);opacity:1}
+  32%{transform:translate3d(1px,-100%,0);opacity:1}
+  100%{transform:translate3d(105vw,-100%,0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .mail-van{animation:mail-still .34s linear forwards}
+  @keyframes mail-still{0%,90%{transform:translateY(-100%);opacity:1}100%{transform:translateY(-100%);opacity:0}}
+}
+</style>
 <div id="app">
   <header>
     <button id="help" aria-label="Как играть">?</button>
@@ -395,10 +409,12 @@ function slide(id,from){
 }
 function van(i){
   const el=shelfEl(i); if(!el) return;
-  const r=el.getBoundingClientRect(), v=document.createElement('div');
-  v.className='van'; v.style.left=r.left+'px'; v.style.top=(r.bottom-60)+'px'; v.style.position='fixed';
-  v.innerHTML='<svg viewBox="0 0 96 56"><rect x="2" y="6" width="60" height="36" rx="5" fill="#ffcf70"/><path d="M62 16h18l12 14v12H62z" fill="#f3e7cf"/><path d="M68 21h10l7 9H68z" fill="#2c3a6b"/><circle cx="20" cy="44" r="9" fill="#10162b" stroke="#fff" stroke-width="3"/><circle cx="74" cy="44" r="9" fill="#10162b" stroke="#fff" stroke-width="3"/><path d="M14 16h32v18H14zm0 0l16 11 16-11" fill="none" stroke="#6b4a32" stroke-width="2.5"/></svg>';
-  document.body.appendChild(v); setTimeout(()=>v.remove(),950);
+  const r=el.getBoundingClientRect(), v=document.createElement('img');
+  v.className='van mail-van'; v.alt=''; v.setAttribute('aria-hidden','true');
+  v.style.left=r.left+'px'; v.style.top=r.bottom+'px'; v.src='mail-van.webp';
+  document.body.appendChild(v);
+  v.addEventListener('animationend',()=>v.remove(),{once:true});
+  setTimeout(()=>v.remove(),1500);
   [523,659,784].forEach((f,n)=>beep(f,.16,'sine',n*.09));
 }
 let toastTimer=0;
