@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
-<link rel="preload" as="image" href="mail-van.webp">
+<link rel="preload" as="image" href="./assets/63e3680df408201a/mail-van.webp">
 
 <style>
 :root{color-scheme:dark;--sky:#16213f;--sky2:#2c3a6b;--wood:#6b4a32;--wood2:#8a6243;--paper:#f3e7cf;--ink:#f6f1e4;--lamp:#ffcf70}
@@ -51,7 +51,7 @@ footer button{flex:1;font-size:14px;line-height:1.2}
 body{background:#101827}
 #app{background:radial-gradient(ellipse at 50% 26%,#3b2b2e 0%,#1d2739 45%,#111a2a 88%);padding-inline:8px}
 header,footer{max-width:660px}
-header{margin-top:7px;min-height:84px;border:1px solid #98694c;border-radius:16px;box-shadow:0 10px 24px #0006;isolation:isolate;position:relative;overflow:hidden;background:#27354a url(night-window.jpg) center 52% / cover no-repeat}
+header{margin-top:7px;min-height:84px;border:1px solid #98694c;border-radius:16px;box-shadow:0 10px 24px #0006;isolation:isolate;position:relative;overflow:hidden;background:#27354a url(./assets/63e3680df408201a/night-window.jpg) center 52% / cover no-repeat}
 header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1317218a,#101825b8 37%,#101825e8 51%,#10182576);z-index:-1}
 header h1{font-size:clamp(16px,4vw,20px);font-weight:750;line-height:1.16;color:#fff4db;text-shadow:0 2px 6px #000}
 header h1::before{content:"Ночная почта";display:block;font:700 clamp(19px,5.6vw,32px)/1.07 Georgia,serif;color:#ffdfaa;letter-spacing:.015em}
@@ -96,7 +96,7 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
   color:#fff1cf;overflow:visible;margin-top:0;
 }
 .box::before{content:"";position:absolute;inset:-1px -1px -2px;z-index:-1;
-  background: url(parcel-art.webp) center / 100% 100% no-repeat;border-radius:0;
+  background: url(./assets/63e3680df408201a/parcel-art.webp) center / 100% 100% no-repeat;border-radius:0;
   filter:drop-shadow(0 2px 1px #20120cc0);pointer-events:none}
 .box:nth-child(even)::before{transform:scaleX(-1)}
 .box.f::before{filter:brightness(1.13) saturate(.79) drop-shadow(0 2px 1px #20120cc0)}
@@ -176,68 +176,83 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
 #card.shift-receipt button:focus-visible{outline:2px solid #754420;outline-offset:3px}
 @media(max-height:500px){.dispatch-controls button{min-height:43px}.dispatch-controls{margin-bottom:2px}.receipt-picture img{width:92px}}
 @media(max-width:350px){.dispatch-controls button{gap:3px;padding:3px 2px}.dispatch-controls .control-icon{width:20px;height:20px}.dispatch-controls .control-icon svg{width:13px;height:13px}}
-</style>
-<div id="app">
+
+/* Preview motion: short, event-driven effects, with a static reduced-motion mode. */
+header .window-rain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-1}
+header .window-rain::before{content:"";position:absolute;inset:-44px 0 0;background-image:
+linear-gradient(108deg,transparent 46%,#95c9ed77 49%,transparent 53%),
+linear-gradient(108deg,transparent 46%,#adcee344 49%,transparent 53%);
+background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29;animation:night-rain 1.65s linear infinite}
+@keyframes night-rain{to{transform:translate(-9px,20px)}}
+.sel .box:last-child::before{animation:lantern-pick .28s ease-out}
+@keyframes lantern-pick{0%{opacity:.9}48%{opacity:.82}100%{opacity:1}}
+.shelf.valid-drop{border-bottom-color:#ffd38b;box-shadow:inset 4px 4px 10px #1a100fba,0 0 0 1px #ffcf783c,0 4px 9px #0007}
+.shelf.is-dispatching{box-shadow:inset 0 0 21px #ffb456a0,0 0 16px #f4aa5165}
+.shelf.is-dispatching .box{animation:parcel-load .23s cubic-bezier(.36,.03,.69,1) var(--load-delay,0ms) both}
+@keyframes parcel-load{from{transform:translateY(0);opacity:1}to{transform:translateY(-13px) scale(.91);opacity:0}}
+.box.label-reveal .stamp,.box.label-reveal .town{animation:stamp-reveal .22s ease-out both}
+@keyframes stamp-reveal{from{opacity:0;transform:scale(.76) rotate(-7deg)}to{opacity:1;transform:none}}
+.mail-van{transform-origin:32% bottom}
+@keyframes mail-depart{
+  0%{transform:translate3d(-18px,-100%,0);opacity:0}
+  18%{transform:translate3d(0,-100%,0);opacity:1}
+  31%{transform:translate3d(3px,-102%,0) rotate(-2deg);opacity:1}
+  45%{transform:translate3d(26px,-100%,0) rotate(0);opacity:1}
+  100%{transform:translate3d(105vw,-100%,0);opacity:1}
+}
+#modal.on #card{animation:post-slip .23s cubic-bezier(.17,.72,.26,1) both}
+#modal.on .receipt-stamp{animation:stamp-print .29s ease-out .13s both}
+@keyframes post-slip{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes stamp-print{0%{opacity:0;transform:rotate(12deg) scale(1.7)}55%{opacity:1;transform:rotate(12deg) scale(.9)}100%{opacity:1;transform:rotate(12deg) scale(1)}}
+
+@media(prefers-reduced-motion:reduce){
+  header .window-rain,.sel .box:last-child::before,.shelf.is-dispatching .box,.box.label-reveal .stamp,.box.label-reveal .town,#modal.on #card,#modal.on .receipt-stamp{animation:none}
+  .shelf.is-dispatching .box{opacity:.65}
+}
+</style><link rel="stylesheet" href="./assets/63e3680df408201a/menu.css">
+<section id="main-menu" hidden aria-label="Главное меню">
+<div class="menu-shell">
+  <div class="menu-hero"><span class="menu-kicker">Почтовое отделение</span><h1>Ночная почта</h1><p>Разложи посылки. Отправь последний рейс.</p></div>
+  <div class="menu-tabs" aria-label="Разделы главного меню"><button type="button" id="tab-map" aria-pressed="true">Карта смен</button><button type="button" id="tab-leaders" aria-pressed="false" hidden>Таблица лидеров</button></div>
+  <section id="shift-map" class="menu-panel">
+    <div class="atlas-ledger"><span class="atlas-kicker">Почтовый атлас</span><p id="menu-metrics"></p></div>
+    <div class="map-controls"><button type="button" id="page-prev" aria-label="Предыдущие смены">‹</button><div class="atlas-sheet"><h2 id="chapter-title"></h2><label class="atlas-picker"><span class="sr-only">Перейти к главе</span><select id="chapter-jump"></select></label><span id="shift-range"></span></div><button type="button" id="page-next" aria-label="Следующие смены">›</button></div>
+    <p id="chapter-copy"></p><div class="atlas-viewport" tabindex="0" aria-label="Прокручиваемая карта"><div id="shift-grid" role="group" aria-label="Остановки на маршруте"></div></div><button type="button" id="main-continue"></button>
+  </section>
+  <section id="leader-panel" class="menu-panel" hidden><h2>Лучшие почтальоны</h2><p id="ranking-status" role="status"></p><ol id="ranking-entries"></ol><div class="map-controls"><button type="button" id="rank-prev" aria-label="Предыдущие места">‹</button><button type="button" id="refresh-ranking">Обновить</button><button type="button" id="rank-next" aria-label="Следующие места">›</button></div></section>
+</div></section>
+<div id="app" hidden>
   <header>
-    <button id="help" aria-label="Как играть">?</button>
+    <span class="window-rain" aria-hidden="true"></span>
+    <div class="nav-controls"><button id="show-map" aria-label="В главное меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button><button id="help" aria-label="Как играть">?</button></div>
     <h1><span id="level"></span><small id="goal"></small></h1>
     <div class="audio-controls"><button id="sound" aria-label="Звук"></button><button id="music" aria-label="Музыка" aria-pressed="false">♪</button></div>
   </header>
   <main id="board"></main>
   <footer class="dispatch-controls" aria-label="Управление сменой">
     <button id="undo"></button>
+    <button id="collect"></button>
     <button id="extra"></button>
     <button id="restart"></button>
   </footer>
 </div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="card"></div></div>
-<audio id="ambience" src="night-shift.mp3" preload="none" loop></audio>
-<script>
+<audio id="ambience" src="./assets/63e3680df408201a/night-shift.mp3" preload="none" loop></audio>
+<script type="module">
+import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/63e3680df408201a/shifts.mjs';
+import {attachMenu} from './assets/63e3680df408201a/menu.mjs';
+import {LOCAL_KEY,OLD_LOCAL_KEY,reconcileProgress} from './assets/63e3680df408201a/progress.mjs';
+import {makeLegacyShift,legacyMoveIssue} from './assets/63e3680df408201a/legacy-shift.mjs';
+import {platformClient} from './assets/63e3680df408201a/pikabu-live.mjs';
+import {parcelVisuals} from './assets/63e3680df408201a/board-visual.mjs';
+import {adSeries,adResult,completionReward,earnsSeal,chapterEnd} from './assets/63e3680df408201a/rewards.mjs';
 (function(){
 'use strict';
-const LEVELS=[[[3,0,3,0],[0,0,3,3],[]],[[0,0,3,6],[3,6,3,0],[6,0,3,6],[],[]],[[0,0,6,3],[6,3,6,6],[3,0,3,0],[],[]],[[3,2,3,0],[3,6,3,6],[6,1,6,0],[],[]],[[7,0,4,3],[8,0,6,5],[6,0,0,3],[],[]],[[6,0,6,0],[3,6,6,0],[9,9,5,9],[4,3,0,9],[],[]],[[9,3,0,3],[0,0,11,8],[3,7,6,3],[0,10,6,9],[],[]],[[9,8,3,11],[7,1,0,3],[6,2,10,6],[9,3,3,0],[],[]],[[0,3,12,9],[12,6,0,7],[0,6,11,9],[8,3,12,0],[10,3,12,3],[],[]],[[9,2,0,3],[14,0,7,13],[3,1,9,6],[9,3,9,6],[8,12,3,12],[],[]],[[8,1,0,3],[6,14,6,3],[3,9,2,13],[11,12,10,7],[12,3,0,9],[],[]],[[103,12,103,6],[0,9,3,6],[12,12,100,11],[7,9,10,0],[0,3,8,12],[],[]],[[3,12,0,5],[106,11,4,0],[106,6,12,0],[14,113,9,10],[9,6,0,3],[],[]],[[0,106,6,3],[14,103,6,3],[12,9,0,3],[9,113,1,10],[6,112,111,2],[],[]],[[8,4,12,7],[11,0,110,9],[12,106,6,12],[1,3,112,0],[109,102,5,3],[],[]],[[12,13,100,1],[103,2,107,9],[110,4,3,14],[0,106,6,11],[12,8,105,9],[],[]],[[15,0,6,15],[9,10,16,6],[6,12,0,11],[6,3,3,0],[3,17,12,3],[12,0,9,12],[],[]],[[6,9,9,14],[5,0,9,12],[6,15,4,0],[0,6,17,0],[3,15,16,12],[6,3,9,13],[],[]],[[12,6,5,16],[109,7,109,0],[3,0,108,0],[112,15,3,9],[0,15,6,4],[12,9,12,17],[],[]],[[2,3,0,8],[17,9,107,3],[16,3,9,0],[115,9,3,15],[113,6,12,14],[112,9,1,6],[],[]],[[6,0,9,11],[103,10,16,12],[17,9,112,15],[0,115,6,13],[106,100,14,3],[105,0,4,6],[],[]],[[100,11,102,17],[13,15,109,7],[15,1,9,10],[8,0,114,3],[6,6,3,3],[116,103,12,12],[],[]],[[100,5,112,8],[17,1,107,10],[103,111,103,6],[6,0,12,16],[15,15,2,12],[109,9,104,12],[],[]],[[100,0,17,12],[114,11,102,10],[9,103,115,15],[3,8,16,6],[12,5,4,1],[107,113,109,6],[],[]],[[15,17,3,18],[6,0,15,12],[16,9,14,6],[9,13,0,0],[3,9,6,3],[0,18,18,3],[9,6,18,12],[],[]],[[104,0,6,6],[109,18,6,18],[15,13,18,0],[6,100,17,0],[9,114,16,9],[12,18,5,12],[15,3,3,9],[],[]],[[3,6,115,7],[118,115,16,6],[112,10,9,3],[3,8,3,18],[13,0,14,9],[0,11,18,0],[0,18,12,17],[],[]],[[18,15,3,3],[115,115,1,3],[106,3,7,9],[115,18,12,6],[18,10,0,13],[18,12,14,8],[111,100,9,2],[],[]],[[18,107,18,11],[112,17,9,0],[18,100,6,13],[4,15,3,12],[18,16,6,3],[100,14,8,15],[110,109,0,5],[],[]],[[115,0,19,9],[100,100,6,9],[16,106,103,18],[5,12,15,14],[7,103,4,13],[109,18,12,8],[109,17,0,20],[],[]],[[9,1,9,12],[3,0,12,7],[12,9,9,0],[3,3,6,0],[6,13,6,3],[],[]],[[5,1,13,9],[12,11,3,9],[0,7,3,6],[9,6,6,12],[3,12,0,0],[],[]],[[0,106,15,12],[5,12,7,3],[12,103,115,13],[9,0,3,1],[6,11,0,15],[9,6,109,17],[],[]],[[103,9,9,6],[13,0,0,9],[107,115,3,6],[12,15,3,0],[111,15,12,17],[12,6,5,1],[],[]],[[12,6,103,11],[1,15,6,7],[0,115,6,109],[12,0,17,15],[3,13,3,9],[9,12,5,0],[],[]],[[7,15,15,13],[115,6,9,3],[11,0,106,1],[6,112,0,12],[3,17,12,5],[109,9,3,0],[],[]],[[19,11,9,13],[18,15,12,18],[0,1,9,5],[3,12,6,3],[107,17,15,0],[106,118,0,9],[6,15,3,12],[],[]],[[15,18,1,112],[115,109,105,100],[17,6,3,109],[112,3,9,115],[0,18,6,13],[3,7,6,18],[100,111,12,19],[],[]],[[9,100,109,115],[0,19,103,9],[115,115,5,100],[7,118,3,6],[3,13,118,12],[6,17,112,118],[111,6,1,12],[],[]],[[12,0,15,0],[118,119,3,11],[107,109,1,115],[9,0,6,12],[9,13,18,5],[18,3,117,3],[106,15,6,112],[],[]]];
-// Version 1: templates have a verified solution for each shelf rule. Seeded town/shelf
-// permutations preserve it. Reversible moves add more variety without searching at runtime.
-const NIGHT_TEMPLATES=[[{"b":[[13,0,1,3],[3,11,7,12],[6,5,6,12],[3,12,0,9],[0,6,9,9],[],[]],"r":{"n":-1,"e":-1,"c":3},"m":[[0,5],[0,6],[0,6],[1,0],[2,0],[1,2],[3,1],[3,6],[3,0],[3,5],[4,1],[1,0],[1,0],[0,4],[1,0],[1,5],[4,0],[4,0],[2,4],[2,4],[2,5],[4,2],[4,2],[4,2],[4,6]]},{"b":[[9,6,14,3],[12,5,1,3],[9,2,7,11],[12,0,3,8],[13,6,0,9],[],[]],"r":{"n":-1,"e":-1,"c":2},"m":[[0,5],[1,5],[0,6],[3,0],[3,5],[1,3],[1,5],[1,6],[0,1],[0,1],[2,0],[1,2],[4,0],[2,1],[2,1],[3,2],[2,4],[2,3],[2,0],[4,3],[1,0],[1,0],[3,4],[0,1],[1,2],[0,1],[2,1],[4,3],[1,0],[1,0],[3,4],[3,2],[0,1],[0,1],[3,2],[3,6],[4,2],[4,2],[4,1],[4,6]]},{"b":[[12,9,3,7],[3,9,13,11],[9,3,6,12],[6,12,0,0],[1,5,6,0],[],[]],"r":{"n":-1,"e":-1,"c":1},"m":[[0,5],[0,6],[1,0],[2,1],[5,2],[0,5],[0,5],[1,0],[1,0],[1,5],[1,6],[0,1],[0,1],[0,1],[2,0],[2,0],[2,6],[2,5],[0,2],[0,2],[1,0],[1,0],[1,0],[2,1],[2,1],[0,2],[0,2],[2,5],[2,0],[5,0],[1,2],[1,2],[0,1],[3,5],[1,0],[3,5],[3,0],[3,2],[4,5],[4,2],[4,6],[4,5]]},{"b":[[3,8,12,1],[3,9,14,9],[0,5,12,11],[9,6,0,3],[7,13,6,2],[],[]],"r":{"n":-1,"e":-1,"c":4},"m":[[0,5],[1,6],[1,0],[6,1],[2,1],[0,2],[0,6],[2,6],[2,6],[3,2],[5,3],[0,5],[0,2],[1,0],[1,0],[1,0],[2,1],[2,1],[2,1],[3,2],[3,2],[5,3],[0,1],[0,1],[0,1],[2,0],[4,0],[2,0],[2,0],[4,3],[4,6],[3,4],[1,0],[1,0],[1,0],[4,3],[0,1],[0,1],[1,2],[0,1],[2,1],[3,4],[1,0],[1,2],[3,5],[0,1],[2,1],[3,4],[3,1],[4,5],[4,5],[4,5]]},{"b":[[1,3,11,9],[0,5,3,6],[3,13,9,0],[12,7,9,6],[6,0,12,12],[],[]],"r":{"n":-1,"e":-1,"c":0},"m":[[0,5],[0,5],[0,6],[2,0],[2,5],[4,2],[4,2],[0,4],[0,4],[1,0],[6,1],[3,0],[3,5],[0,3],[0,3],[1,0],[1,0],[1,0],[4,1],[4,1],[4,1],[3,4],[3,4],[3,4],[2,3],[2,3],[2,3],[2,0]]},{"b":[[6,14,7,0],[8,12,12,3],[9,6,13,9],[3,0,9,2],[5,11,1,3],[],[]],"r":{"n":-1,"e":-1,"c":4},"m":[[0,5],[3,5],[2,3],[0,6],[2,0],[6,2],[1,6],[0,1],[4,6],[1,0],[1,0],[4,5],[0,1],[0,1],[3,4],[1,0],[1,0],[3,4],[3,5],[3,6],[0,1],[0,1],[0,3],[0,2],[1,3],[1,3],[1,3],[2,1],[2,1],[2,1],[4,2],[4,2],[4,2],[4,6]]}],[{"b":[[17,3,0,3],[12,9,11,6],[6,0,13,15],[9,15,9,12],[6,1,12,15],[7,5,0,3],[],[]],"r":{"n":-1,"e":-1,"c":2},"m":[[0,6],[5,6],[0,5],[0,6],[2,0],[3,2],[4,0],[2,4],[0,7],[0,7],[0,7],[4,2],[1,0],[1,3],[2,4],[3,1],[3,1],[3,7],[1,3],[1,3],[1,3],[1,2],[4,1],[2,1],[2,1],[4,1],[2,4],[0,2],[5,4],[2,0],[4,1],[0,2],[4,1],[1,5],[4,1],[4,2],[5,1],[5,1],[5,6],[5,2]]},{"b":[[15,9,1,0],[3,6,12,13],[9,0,9,5],[6,14,7,3],[8,3,11,15],[17,2,15,12],[],[]],"r":{"n":-1,"e":-1,"c":4},"m":[[5,6],[4,5],[1,6],[1,6],[2,7],[2,4],[0,2],[3,7],[3,1],[2,0],[6,3],[6,3],[0,2],[3,6],[0,2],[4,0],[6,3],[4,0],[3,6],[3,6],[7,4],[7,4],[6,3],[6,3],[3,7],[6,3],[3,7],[3,7],[1,6],[7,3],[1,6],[4,1],[4,1],[4,1],[7,3],[6,4],[6,4],[3,7],[3,7],[2,1],[2,1],[7,3],[7,3],[1,2],[3,7],[5,6],[1,2],[5,6],[3,7],[2,5],[7,3],[7,3],[2,5],[3,7],[3,7],[0,1],[0,1],[5,2],[5,2],[7,3],[2,5],[7,3],[1,0],[3,7],[5,2],[7,3],[1,0],[2,1],[5,2],[5,6],[3,7],[3,7],[2,5],[1,2],[2,5],[2,5],[2,5],[0,2],[7,3],[2,0],[7,3],[0,2],[0,2],[0,2],[0,6],[3,7],[3,7],[7,0],[7,3],[7,3],[3,0],[3,0],[0,1],[3,1],[3,4],[0,1],[0,1]]},{"b":[[12,0,5,6],[6,9,3,0],[15,12,7,3],[3,15,1,6],[11,9,12,17],[15,0,13,9],[],[]],"r":{"n":-1,"e":-1,"c":5},"m":[[0,6],[2,0],[6,2],[0,6],[0,6],[1,0],[1,6],[5,1],[0,7],[0,7],[0,5],[1,0],[1,0],[2,1],[2,1],[3,1],[3,7],[4,3],[2,4],[2,3],[0,1],[3,2],[3,2],[0,1],[3,2],[3,6],[1,0],[2,3],[0,1],[2,0],[2,0],[3,0],[1,2],[0,3],[0,3],[0,3],[1,2],[3,0],[4,1],[0,3],[4,1],[2,4],[2,4],[5,1],[5,1],[5,7],[5,3]]},{"b":[[17,1,2,6],[9,14,12,3],[15,5,12,3],[15,15,9,13],[11,6,9,0],[7,3,0,8],[],[]],"r":{"n":-1,"e":-1,"c":4},"m":[[0,6],[4,0],[5,6],[0,5],[0,7],[0,7],[5,7],[5,7],[1,5],[2,5],[1,2],[3,1],[2,1],[3,4],[0,3],[1,2],[1,0],[2,0],[0,1],[0,1],[1,2],[1,0],[1,0],[2,0],[2,0],[4,1],[4,1],[4,6],[4,1],[5,2],[5,2],[2,0],[2,0],[0,5],[2,0],[2,3],[5,0],[5,0],[5,6]]},{"b":[[12,15,0,1],[9,11,3,12],[6,17,6,5],[15,7,0,12],[0,6,3,9],[15,9,13,3],[],[]],"r":{"n":-1,"e":-1,"c":0},"m":[[0,6],[0,6],[0,7],[1,0],[2,1],[3,0],[3,6],[2,3],[7,2],[1,7],[1,7],[4,1],[4,7],[5,7],[5,0],[5,1],[5,2],[3,4],[3,4],[2,3],[2,3],[2,3],[4,2],[4,2],[4,2],[4,6]]},{"b":[[8,2,3,15],[17,3,0,9],[6,9,1,12],[9,5,6,12],[0,3,11,13],[15,15,14,7],[],[]],"r":{"n":-1,"e":-1,"c":5},"m":[[0,6],[2,7],[3,7],[4,7],[1,4],[1,2],[0,1],[2,0],[2,0],[4,2],[4,2],[1,4],[1,4],[1,6],[5,3],[7,5],[5,1],[5,7],[1,7],[5,6],[5,6],[0,1],[0,1],[0,5],[1,5],[1,5],[3,0],[3,0],[4,3],[4,3],[0,1],[0,1],[3,4],[1,0],[3,4],[0,1],[1,6],[0,1],[6,1],[4,3],[4,3],[1,0],[3,4],[1,6],[1,0],[0,6],[0,6],[3,4],[2,0],[2,0],[2,0],[2,6],[4,3],[4,3],[0,1],[0,1],[0,1],[3,4],[3,4],[1,0],[1,0],[4,3],[0,1],[1,2],[0,1],[2,1],[3,4],[1,0],[1,2],[3,6],[0,1],[2,1],[3,1],[4,6],[4,6],[4,6],[4,5]]}],[{"b":[[15,11,0,3],[12,9,1,12],[5,6,13,0],[15,9,3,17],[9,6,7,15],[6,12,0,3],[],[]],"r":{"n":6,"e":-1,"c":1},"m":[[0,6],[2,0],[1,2],[0,1],[5,6],[0,5],[1,7],[1,7],[0,1],[3,0],[4,0],[5,7],[5,7],[2,5],[2,5],[2,4],[2,3],[0,2],[0,7],[0,2],[7,2],[1,0],[1,0],[5,1],[5,1],[5,1],[4,5],[4,5],[4,5],[4,0],[2,1],[2,1],[2,1],[0,2],[0,2],[0,2],[1,0],[1,0],[1,0],[2,1],[0,4],[0,4],[2,1],[4,0],[0,5],[2,1],[4,0],[5,0],[1,2],[1,2],[1,2],[0,1],[0,4],[2,5],[4,0],[2,5],[3,4],[1,0],[2,5],[3,4],[3,5],[3,0],[6,4],[6,4]]},{"b":[[12,9,17,6],[8,12,0,13],[1,15,3,15],[3,9,14,7],[5,11,2,9],[15,0,3,6],[],[]],"r":{"n":6,"e":-1,"c":0},"m":[[0,6],[2,0],[3,6],[1,3],[4,7],[4,1],[7,4],[5,7],[5,2],[1,5],[1,5],[3,1],[6,7],[6,7],[1,3],[0,6],[0,6],[0,4],[0,1],[3,1],[1,0],[1,0],[0,3],[0,1],[3,1],[1,0],[1,0],[1,0],[0,3],[7,1],[3,0],[7,1],[7,1],[0,3],[0,1],[0,1],[3,1],[1,0],[1,0],[1,0],[0,3],[0,1],[3,0],[3,1],[0,1],[0,1],[4,3],[4,3],[2,0],[2,0],[3,4],[3,4],[0,1],[4,3],[4,3],[2,7],[0,1],[3,4],[3,4],[5,2],[4,3],[4,3],[6,7],[6,7],[2,5],[3,4],[3,4],[5,2],[4,3],[1,0],[2,5],[3,4],[5,2],[0,6],[1,6],[2,5],[4,3],[4,3],[5,2],[3,4],[2,0],[2,0],[0,5],[3,4],[5,0],[0,1],[5,0],[1,0],[5,0],[5,7],[4,3],[4,3],[3,0],[3,0],[0,4],[3,0],[0,4],[6,3],[6,3],[4,0],[4,0],[4,0],[4,3]]},{"b":[[0,12,6,6],[3,12,3,9],[17,15,3,7],[0,11,15,15],[5,13,12,9],[9,1,6,0],[],[]],"r":{"n":6,"e":-1,"c":2},"m":[[0,6],[0,6],[1,7],[4,7],[0,4],[5,0],[2,5],[2,1],[3,2],[3,2],[3,7],[3,0],[1,2],[1,2],[4,1],[4,1],[1,3],[1,3],[1,3],[4,3],[1,2],[4,2],[0,1],[0,2],[5,3],[0,1],[2,1],[5,3],[5,1],[5,7],[6,3],[6,3]]},{"b":[[3,13,7,2],[9,3,0,3],[15,6,5,8],[1,11,15,6],[17,12,9,12],[9,15,0,14],[],[]],"r":{"n":6,"e":-1,"c":0},"m":[[3,7],[2,7],[1,2],[0,1],[0,7],[4,0],[4,6],[4,0],[3,4],[6,3],[2,6],[2,6],[2,7],[2,4],[1,2],[1,2],[6,1],[6,1],[1,7],[1,7],[1,7],[1,3],[7,1],[1,6],[7,6],[4,1],[4,1],[4,1],[6,7],[6,7],[1,6],[1,6],[6,4],[6,1],[4,1],[3,6],[3,6],[0,4],[5,4],[2,5],[6,3],[6,3],[0,4],[0,4],[0,7],[5,2],[5,2],[5,1],[3,5],[3,5],[3,5],[3,2]]},{"b":[[0,3,12,7],[0,15,6,12],[6,1,17,12],[9,5,15,3],[6,9,11,13],[3,9,15,0],[],[]],"r":{"n":6,"e":-1,"c":3},"m":[[0,6],[1,0],[6,1],[0,6],[0,6],[3,0],[0,7],[0,7],[5,0],[3,5],[7,3],[7,3],[2,7],[4,7],[5,2],[6,7],[6,7],[2,5],[0,6],[0,6],[5,2],[1,0],[1,0],[1,5],[6,1],[6,1],[0,6],[0,6],[1,0],[2,7],[0,1],[2,7],[2,1],[5,7],[5,7],[4,5],[4,5],[2,4],[6,4],[6,4],[3,0],[3,0],[3,0],[5,3],[5,3],[5,3],[5,0]]},{"b":[[2,3,17,8],[0,11,15,9],[15,13,3,9],[7,0,14,15],[3,6,1,6],[12,12,9,5],[],[]],"r":{"n":6,"e":-1,"c":2},"m":[[2,6],[1,6],[3,1],[6,7],[6,7],[1,6],[1,6],[7,1],[7,1],[5,7],[2,7],[1,5],[2,3],[5,1],[6,2],[6,2],[1,5],[7,6],[7,6],[5,1],[5,7],[1,7],[1,7],[1,7],[3,5],[6,7],[6,7],[5,3],[1,6],[3,5],[5,1],[5,1],[5,3],[3,1],[6,5],[1,3],[1,6],[1,6],[3,1],[6,3],[1,6],[0,1],[0,2],[4,1],[0,7],[0,5],[4,5],[4,1],[4,7],[6,0],[6,0],[3,0],[1,2],[1,2],[1,2],[0,3],[0,1],[3,1],[0,1],[1,3],[2,0],[3,1],[2,0],[2,0],[1,3],[0,2],[2,6],[3,1],[0,6],[1,3],[1,2],[1,2],[6,0],[6,0],[3,2],[5,1],[2,3],[1,6],[3,2],[2,1],[3,1],[6,5],[3,5],[3,0],[2,1],[2,1]]}],[{"b":[[6,3,6,19],[1,12,9,11],[0,15,13,6],[17,9,18,3],[15,7,18,12],[15,0,0,9],[18,5,3,12],[],[]],"r":{"n":7,"e":-1,"c":4},"m":[[0,7],[2,0],[4,2],[7,4],[0,7],[0,7],[3,0],[4,3],[0,8],[0,8],[3,4],[7,0],[7,0],[4,3],[1,7],[1,7],[2,1],[3,4],[1,2],[6,1],[2,1],[4,3],[1,2],[6,8],[6,8],[6,4],[2,1],[0,6],[1,2],[1,8],[6,0],[1,8],[2,8],[2,8],[0,6],[2,8],[1,2],[6,0],[2,1],[2,1],[0,2],[3,6],[2,0],[3,6],[4,6],[4,6],[4,0],[4,8],[5,3],[1,5],[7,3],[5,1],[5,1],[5,1],[5,8],[3,7],[3,0],[3,0],[3,8],[7,0],[7,0]]},{"b":[[12,9,3,17],[11,18,3,6],[15,9,1,19],[5,2,0,9],[18,13,15,14],[6,12,8,20],[0,15,7,3],[],[]],"r":{"n":7,"e":-1,"c":1},"m":[[1,8],[6,1],[8,6],[0,8],[1,0],[6,7],[0,1],[6,7],[8,6],[1,0],[1,8],[0,8],[2,1],[0,8],[3,0],[2,3],[2,0],[2,6],[5,2],[1,2],[7,5],[1,2],[5,7],[0,1],[7,5],[0,1],[0,1],[4,0],[6,4],[5,7],[4,6],[4,1],[4,0],[4,2],[6,1],[6,1],[6,1],[3,6],[3,6],[7,5],[6,3],[6,3],[7,1],[3,6],[5,1],[6,3],[6,7],[1,5],[3,7],[5,1],[1,2],[1,2],[2,5],[7,3],[5,2],[7,1],[3,1],[2,5],[1,3],[2,7],[3,1],[3,1],[5,7],[1,3],[1,3],[5,2],[5,0],[2,5],[3,1],[3,1],[7,5],[7,5],[1,3],[1,3],[1,7],[3,7],[7,0],[7,0],[0,3],[0,7],[3,7],[8,0],[7,3],[7,1],[3,1],[0,7],[1,3],[8,7],[3,1],[3,1],[7,8],[7,8],[3,0],[3,8],[1,0],[1,0],[1,0]]},{"b":[[15,0,18,9],[19,18,17,1],[3,0,12,7],[9,6,3,11],[15,5,3,6],[9,0,12,6],[15,12,18,13],[],[]],"r":{"n":7,"e":-1,"c":6},"m":[[1,7],[7,8],[5,7],[2,7],[2,5],[8,2],[4,8],[7,8],[7,8],[5,7],[5,7],[2,5],[2,5],[2,4],[7,2],[7,2],[6,2],[0,7],[6,0],[6,2],[6,1],[3,7],[4,3],[3,2],[4,2],[4,2],[3,2],[3,8],[1,4],[1,4],[7,3],[7,3],[0,1],[0,1],[5,0],[5,0],[0,7],[0,5],[7,0],[0,5],[3,7],[3,7],[5,0],[5,0],[7,3],[0,5],[7,1],[5,0],[1,3],[5,7],[5,3],[0,7],[7,1],[7,0],[0,1],[0,1],[0,1],[0,4]]},{"b":[[9,20,15,12],[8,3,13,3],[1,11,17,6],[15,18,2,6],[14,7,0,3],[5,12,18,19],[9,0,9,15],[],[]],"r":{"n":7,"e":-1,"c":3},"m":[[0,7],[6,0],[7,8],[0,7],[0,7],[5,0],[5,0],[8,5],[1,8],[1,5],[8,1],[4,1],[1,8],[1,8],[1,8],[2,1],[3,1],[4,3],[4,1],[5,4],[5,4],[5,4],[5,8],[7,2],[7,1],[2,1],[2,1],[2,6],[3,2],[0,4],[0,4],[2,3],[4,0],[2,7],[4,0],[3,7],[0,2],[0,2],[7,3],[0,4],[2,4],[2,4],[3,7],[6,0],[6,0],[3,6],[3,4],[3,1],[7,6],[7,1],[6,1],[0,2],[1,6],[1,7],[6,7],[0,1],[0,1],[2,1],[7,6],[7,0],[6,0],[0,2],[0,2],[2,6],[2,7],[6,7],[1,0],[1,0],[1,0],[7,6],[7,1],[6,1],[0,2],[0,2],[1,6],[2,0],[1,7],[0,2],[2,1],[2,0],[1,0],[6,7],[0,1],[0,2],[6,3],[0,1],[2,1],[6,3],[6,1],[7,3],[7,3]]},{"b":[[6,12,13,0],[18,12,18,6],[7,18,1,9],[12,11,3,9],[0,3,19,15],[15,9,6,3],[5,0,17,15],[],[]],"r":{"n":7,"e":-1,"c":6},"m":[[0,7],[7,8],[2,7],[8,2],[3,7],[5,3],[1,5],[0,8],[0,8],[5,0],[5,0],[7,5],[7,5],[1,7],[1,8],[1,7],[2,1],[2,1],[7,2],[7,2],[1,7],[1,7],[2,1],[2,1],[2,1],[2,0],[1,0],[3,2],[0,1],[3,2],[5,3],[5,3],[3,0],[3,0],[0,5],[3,0],[3,8],[0,5],[1,3],[5,0],[5,0],[5,0],[3,1],[4,5],[4,1],[2,4],[2,4],[6,5],[6,5],[7,6],[7,6],[4,0],[4,0],[4,0],[6,4],[6,4],[6,4],[6,0]]},{"b":[[0,12,20,8],[9,15,3,6],[5,13,17,18],[3,12,19,15],[7,9,3,9],[11,2,15,1],[14,18,6,0],[],[]],"r":{"n":7,"e":-1,"c":6},"m":[[2,8],[3,2],[8,3],[0,7],[3,0],[1,7],[0,3],[0,8],[3,8],[3,8],[3,0],[3,1],[2,3],[2,3],[0,2],[0,2],[5,0],[5,3],[0,5],[0,5],[2,0],[2,0],[2,0],[1,2],[1,2],[1,3],[4,1],[4,2],[4,1],[7,4],[7,2],[4,2],[4,2],[8,3],[3,7],[8,7],[7,3],[7,3],[3,8],[3,8],[0,3],[0,3],[0,3],[1,7],[1,7],[5,0],[5,0],[6,5],[6,2],[6,8],[5,0],[7,1],[7,1],[0,5],[0,5],[3,6],[3,6],[3,6],[5,0],[5,0],[0,7],[0,7],[0,5],[7,5],[1,0],[5,7],[1,2],[7,5],[5,3],[0,1],[7,3],[2,1],[3,5],[3,7],[5,7],[5,0],[7,0],[7,5],[0,5],[0,7],[5,7],[5,0],[7,5],[5,0],[7,0],[1,7],[0,5],[0,5],[1,7],[5,0],[5,0],[7,2],[7,2],[5,3],[1,2],[5,2],[0,3],[0,3],[0,3]]}],[{"b":[[9,1,0,18],[15,6,3,15],[6,5,18,11],[15,17,3,9],[12,12,0,9],[13,18,19,0],[3,7,6,12],[],[]],"r":{"n":7,"e":8,"c":6},"m":[[0,7],[5,0],[7,5],[0,7],[0,7],[5,8],[5,8],[5,8],[6,5],[7,0],[7,0],[2,7],[2,8],[3,7],[2,3],[2,6],[0,2],[0,2],[0,2],[4,0],[4,2],[4,5],[4,5],[7,0],[7,0],[1,0],[3,1],[0,7],[1,3],[1,0],[3,0],[3,0],[7,3],[6,1],[6,1],[0,2],[1,6],[1,6],[2,7],[0,7],[6,1],[6,1],[7,0],[1,6],[0,2],[0,2],[7,2],[1,6],[1,0],[1,3],[6,0],[6,0],[6,0],[6,2]]},{"b":[[9,13,5,8],[3,11,14,20],[15,19,12,2],[12,1,9,7],[0,17,3,6],[18,0,15,6],[3,15,18,9],[],[]],"r":{"n":7,"e":8,"c":6},"m":[[1,7],[7,8],[3,7],[5,7],[6,3],[6,8],[5,6],[2,5],[2,1],[2,8],[2,6],[0,2],[4,2],[0,4],[1,0],[7,2],[7,2],[0,1],[0,2],[1,2],[3,0],[2,1],[3,0],[1,2],[3,5],[3,1],[1,2],[0,3],[2,1],[3,7],[0,7],[1,2],[7,0],[1,3],[7,0],[1,0],[2,3],[2,3],[2,3],[4,1],[4,1],[6,4],[6,4],[1,0],[4,6],[4,6],[0,7],[1,7],[6,4],[6,4],[7,1],[4,6],[1,0],[1,0],[7,0],[4,6],[0,1],[0,1],[0,1],[6,4],[6,4],[1,0],[1,0],[1,0],[0,7],[0,7],[4,6],[4,6],[7,0],[0,1],[7,2],[6,4],[1,0],[0,2],[0,7],[2,7],[4,6],[7,2],[2,0],[6,4],[6,4],[0,2],[2,7],[4,0],[4,0],[0,6],[4,0],[0,6],[5,4],[6,0],[6,0],[6,0],[2,6],[4,5],[7,6],[7,6],[5,4],[4,0],[4,0],[0,5],[0,7],[5,0],[5,0],[7,0],[5,0],[5,8]]},{"b":[[3,11,7,0],[6,5,12,15],[18,9,0,9],[18,1,13,3],[9,0,15,6],[18,19,12,6],[17,3,15,12],[],[]],"r":{"n":7,"e":8,"c":6},"m":[[4,7],[5,7],[1,4],[5,1],[5,8],[5,8],[7,5],[7,5],[2,7],[0,2],[0,5],[7,0],[4,7],[4,7],[2,4],[2,4],[2,0],[2,8],[1,2],[6,2],[1,2],[3,1],[3,2],[4,3],[7,6],[4,3],[6,7],[6,2],[6,1],[2,6],[3,4],[3,4],[7,6],[7,6],[4,3],[4,3],[0,2],[2,7],[0,7],[3,4],[7,0],[3,4],[0,7],[0,2],[4,3],[4,3],[7,2],[7,2],[3,4],[1,0],[1,0],[1,0],[1,5],[3,4],[3,0],[3,8],[4,0],[4,0],[4,0],[4,2]]},{"b":[[7,15,12,6],[3,9,13,3],[8,6,20,5],[18,15,12,2],[0,3,18,9],[19,17,0,15],[11,14,9,1],[],[]],"r":{"n":7,"e":8,"c":2},"m":[[0,7],[7,8],[2,7],[1,7],[0,1],[5,0],[6,5],[4,6],[2,4],[2,8],[2,8],[0,2],[0,2],[0,8],[1,0],[1,0],[6,1],[6,1],[0,6],[0,6],[5,0],[5,0],[2,5],[2,5],[4,2],[4,2],[7,4],[7,4],[0,7],[0,7],[4,0],[4,0],[4,0],[3,4],[6,3],[7,4],[7,4],[3,6],[2,7],[2,7],[6,3],[0,2],[3,6],[0,2],[0,2],[6,3],[1,0],[3,6],[1,0],[6,3],[1,0],[1,2],[3,6],[0,1],[6,3],[5,2],[1,0],[5,2],[5,2],[3,6],[6,1],[6,3],[1,6],[3,6],[7,1],[5,1],[7,1],[6,3],[6,7],[3,7],[3,6],[3,2],[3,1],[7,6],[7,1],[6,1],[6,1],[0,2],[1,6],[1,6],[1,7],[6,7],[0,1],[7,6],[7,3],[6,3],[6,3],[0,7],[1,2],[3,6],[3,6],[2,7],[6,3],[6,3],[6,0],[6,2],[7,2],[7,2],[3,0],[3,0],[3,0]]},{"b":[[7,0,15,9],[3,15,18,17],[12,15,0,3],[12,19,0,11],[18,5,6,12],[3,18,9,13],[6,6,9,1],[],[]],"r":{"n":7,"e":8,"c":3},"m":[[0,7],[3,7],[6,3],[7,6],[7,8],[6,8],[6,8],[0,7],[1,7],[3,0],[3,0],[1,3],[7,1],[7,1],[3,7],[3,7],[4,3],[4,6],[2,4],[0,2],[5,3],[5,8],[2,0],[7,5],[7,5],[0,2],[0,7],[0,7],[0,6],[1,0],[1,0],[1,0],[1,4],[0,1],[0,6],[0,1],[6,1],[2,0],[2,0],[2,1],[2,3],[7,0],[7,0],[4,0],[4,0],[4,0],[5,4],[5,4],[5,4],[5,0]]},{"b":[[9,1,13,17],[18,9,2,12],[15,0,3,0],[8,3,19,15],[3,14,6,11],[6,5,9,20],[18,12,15,7],[],[]],"r":{"n":7,"e":8,"c":5},"m":[[0,7],[1,0],[2,1],[3,7],[7,8],[7,8],[5,7],[3,7],[2,3],[1,2],[1,2],[4,1],[1,5],[6,4],[5,1],[5,1],[3,5],[3,5],[4,3],[4,3],[0,4],[6,8],[4,0],[0,6],[4,6],[5,4],[5,4],[5,4],[5,3],[0,3],[0,4],[1,0],[1,0],[1,0],[7,1],[7,0],[1,0],[1,0],[3,7],[0,1],[0,1],[1,3],[0,1],[3,1],[7,0],[4,7],[1,3],[7,4],[3,7],[1,3],[1,3],[7,3],[0,7],[2,0],[4,0],[0,2],[7,1],[2,0],[2,0],[2,0],[2,8],[1,7],[3,0],[3,0],[7,1],[0,3],[0,7],[3,7],[6,0],[1,0],[0,6],[7,3],[7,3],[6,0],[6,0],[6,0],[6,3]]}]];
-function makeShift(index, trace=false){
-  if(index<LEVELS.length)return {b:LEVELS[index],r:{n:-1,e:-1,c:-1}};
-  let seed=2166136261;
-  for(const ch of 'night-endless-v1:'+index)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
-  const rand=n=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)%n;
-  const perm=n=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const tier=index<50?0:index<60?1:index<70?2:index<80?3:4;
-  const options=NIGHT_TEMPLATES[tier], source=options[rand(options.length)];
-  const p=perm(source.b.length), towns=perm(ICONS.length);
-  const mark=x=>towns[Math.floor(x/3)]*3+x%3+(rand(100)<Math.min(46,8+Math.floor((index-40)/5)*3)?100:0);
-  let b=p.map(i=>source.b[i].map(mark));
-  const r={n:p.indexOf(source.r.n),e:p.indexOf(source.r.e),c:towns[source.r.c]};
-  const prefix=[], seen=new Set([JSON.stringify(b)]);
-  const goal=2+Math.min(8,Math.floor((index-40)/7))+rand(3);
-  for(let k=0;k<goal;k++){
-    const choices=[];
-    for(let i=0;i<b.length;i++)for(let j=0;j<b.length;j++){
-      if(i===j||!b[i].length||(!b[j].length&&b[i].length===1))continue;
-      const x=b[i].at(-1); if(moveIssue(x,b[j],j,r))continue;
-      const next=b.map(s=>s.slice());next[j].push(next[i].pop());
-      if(next[j].length===CAP&&next[j].every(v=>Math.floor((v%100)/3)===Math.floor((x%100)/3)))continue;
-      if(moveIssue(x,next[i],i,r))continue;
-      const key=JSON.stringify(next);if(!seen.has(key))choices.push([next,j,i,key]);
-    }
-    if(!choices.length)break;
-    const [next,j,i,key]=choices[rand(choices.length)];seen.add(key);b=next;prefix.unshift([j,i]);
-  }
-  return {b,r,...(trace?{solution:[...prefix,...source.m.map(([a,d])=>[p.indexOf(a),p.indexOf(d)])]}:{})};
-}
-function moveIssue(value,dst,index,r){
-  const c=Math.floor((value%100)/3), k=(value%100)%3,q=dst.at(-1);
-  if(dst.length>=(index===r.n?2:CAP))return index===r.n?'shortShelf':'full';
-  if(index===r.e&&c!==r.c)return 'expressShelf';
-  if(q!==undefined&&c!==Math.floor((q%100)/3))return 'city';
-  if(k===2&&dst.some(v=>v%100%3===1))return 'heavy';
-  return null;
-}
-
-const CAP=4, FREE_UNDO=3, SAVE='night-mail-v1';
+const FIRST_ENDLESS=CAMPAIGN_LENGTH;
+const CAP=4, SAVE=LOCAL_KEY;
+const introLabels={fragile:'Хрупкие',heavy:'Тяжёлые',transit:'Транзит',sealed:'Пломба',hidden:'Скрытые',priority:'Заказ',short:'Макс. 2',express:'Экспресс',ribbon:'Парные',last:'Последний',dual:'Двойной',combo:'Два правила',ribbonDouble:'Две пары'};
+const MILESTONES={...Object.fromEntries(Object.entries(INTRO).filter(([id])=>introLabels[id]).map(([id,n])=>[n,introLabels[id]])),[CAMPAIGN_LENGTH+1]:'∞'};
+const messages={shortShelf:'На низкой полке только два места',expressShelf:'Эта полка только для города: ',heavyBottom:'Тяжёлую посылку можно поставить только на пустую полку',fragile:'Над хрупкой посылкой может быть только одна обычная',sealed:'Пломба откроется после первой отправки',transitFull:'В транзитной ячейке только одно место',ribbonCapacity:'Парным посылкам нужно два места',priority:'Первым должен уехать город: '};
 const COLORS=['#d9483b','#2f7fd1','#2e9e68','#8a55c4','#e08a1e','#c9418c','#168f96'];
 const ICONS=[ // лист, якорь, звезда, гора, рыба, ключ, луна
  'M12 2C6 6 4 11 6 16l-3 5 1.5 1 3-5c6 2 12-3 12-15C17 3 14 3 12 2z',
@@ -265,46 +280,12 @@ en:{title:'Night Post',level:'Shift',goal:'Collect 4 parcels for the same town',
 };
 
 const $=id=>document.getElementById(id);
-// Пикабу Игры (games.pikabu.ru/sdk/docs). SDK грузится отдельно: если его нет или он молчит, игра всё равно запускается.
-const PLATFORM=(()=>{
-  let sdk=null;
-  const timed=(promise,ms)=>Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
-  const load=()=>new Promise(done=>{
-    const s=document.createElement('script');
-    s.src='https://games.pikabu.ru/sdk/sdk.js'; s.async=true;
-    s.onload=()=>done(); s.onerror=()=>done(); setTimeout(done,5000);
-    document.head.append(s);
-  });
-  const show=(type,open)=>sdk.ads[type].canShow().then(can=>{ if(!can) return null; open(); return sdk.ads[type].show(); });
-  return {
-    hasAds:false, contact:'',
-    async init(){
-      await load();
-      try{ if(window.PkbSDK) sdk=await timed(window.PkbSDK.init(),6000); }catch(e){ sdk=null; }
-      if(!sdk) return {lang:'ru'};
-      this.hasAds=true;
-      let save=null;
-      try{ save=sdk.storage.get('save')||null; }catch(e){}
-      return {lang:'ru', save};            // площадка требует русский при запуске
-    },
-    ready(){ sdk?.gameStarted(); },
-    play(){}, stop(){},
-    store(save){
-      if(!sdk) return;
-      try{
-        if(save) sdk.storage.set('save',{level:save.level,sound:save.sound,t:save.t}); else sdk.storage.remove('save');
-        sdk.storage.flush()?.catch(()=>{});
-      }catch(e){}
-    },
-    fullscreen(open,done){ show('fullscreen',open).then(done,done); },
-    rewarded(open,done){ show('rewarded',open).then(r=>done(!!r?.reward),()=>done(false)); },
-    onPause(){}                           // пауза по переключению вкладки уже есть в самой игре
-  };
-})();
+const PLATFORM=platformClient();
 let T=TEXT.ru;
 let rules={n:-1,e:-1,c:-1}, baseShelfCount=0, shiftParcels=0;
-let save={level:0,sound:true,game:null,t:0};
-let shelves=[], history=[], undos=FREE_UNDO, extraUsed=false, selected=-1, locked=false, shown=new Set(), solved=0;
+const newSave=()=>({level:0,best:0,undo:0,collect:0,seals:[],sound:true,game:null,t:0});
+let save=newSave(), menu;
+let shelves=[],history=[],shipped=0,extraUsed=false,usedBonus=false,selected=-1,locked=false,shown=new Set(),pendingAd=null,layoutRev=SHIFT_REVISION,legacy=false,legacyUndos=0;
 
 const city=p=>Math.floor((p.v%100)/3), kind=p=>(p.v%100)%3;
 
@@ -333,72 +314,105 @@ document.addEventListener('visibilitychange',audioSync);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------- сохранение ----------
-function readLocal(){ try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null} }
-function persist(cloud){
+function readLocal(key=SAVE){try{return JSON.parse(localStorage.getItem(key))}catch{return null;}}
+function store(){
   save.t=Date.now();
-  save.game={level:save.level,shelves:shelves.map(s=>s.map(p=>[p.id,p.v])),undos,extraUsed,shown:[...shown],history:history.slice(-30)};
   try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}
-  if(cloud) PLATFORM.store(save,false);
 }
-
-// ---------- уровень ----------
+function persist(){
+  save.game={format:2,revision:layoutRev,legacy,legacyUndos,level:save.level,shelves:snapshot(),extraUsed,usedBonus,shown:[...shown],shipped,history};store();
+}
 const snapshot=()=>shelves.map(s=>s.map(p=>[p.id,p.v]));
 const restore=data=>data.map(s=>s.map(([id,v])=>({id,v})));
+function openShift(index){
+  if(!Number.isSafeInteger(index)||index<0||index>save.best)return;
+  save.level=index; menu.hide(); start(true);
+}
 function start(resume){
-  const shift=makeShift(save.level);rules=shift.r; baseShelfCount=shift.b.length; shiftParcels=shift.b.reduce((n,x)=>n+x.length,0);
-  const g=resume&&save.game&&save.game.level===save.level?save.game:null;
-  if(g){ shelves=restore(g.shelves); undos=g.undos; extraUsed=g.extraUsed; shown=new Set(g.shown); history=g.history||[]; }
-  else{
-    let id=0; shelves=shift.b.map(s=>s.map(v=>({id:id++,v})));
-    undos=FREE_UNDO; extraUsed=false; shown=new Set(); history=[];
-  }
-  selected=-1; locked=false; closeModal(); render(); persist(false);
-  PLATFORM.play();
-  if(!shelves.some(s=>s.length)) win();
+  const old=resume&&save.game&&save.game.level===save.level?save.game:null;
+  legacy=old?.legacy===true;
+  legacyUndos=legacy&&Number.isSafeInteger(old.legacyUndos)?Math.max(0,old.legacyUndos):0;
+  layoutRev=legacy?SHIFT_REVISION:(old?(old.revision??SHIFT_REVISION):SHIFT_REVISION);
+  const shift=legacy?makeLegacyShift(save.level):makeShift(save.level,false,layoutRev);baseShelfCount=shift.b.length;shiftParcels=shift.b.reduce((n,x)=>n+x.length,0);
+  rules={last:-1,dual:[],total:shiftParcels/CAP,...shift.r};
+  const changed=layoutRev===1&&(rules.last>=0||rules.dual.length>0||shift.b.some(s=>s.some(isRibbon)));
+  const g=old&&(old.format===2||!changed)?old:null;
+  if(g){shelves=restore(g.shelves);extraUsed=g.extraUsed;shown=new Set(g.shown);history=g.history;shipped=g.shipped;usedBonus=g.usedBonus===undefined?true:!!g.usedBonus;}
+  else{let id=0;shelves=shift.b.map(s=>s.map(v=>({id:id++,v})));extraUsed=false;shown=new Set();history=[];shipped=0;usedBonus=false;}
+  selected=-1;locked=false;closeModal();render();persist();
+  if(!shelves.some(s=>s.length))check();
 }
-function reveal(){ shelves.forEach(s=>{ if(s.length) shown.add(s[s.length-1].id) }); }
-
-function why(a,b){ return moveIssue(shelves[a].at(-1).v,shelves[b].map(p=>p.v),b,rules); }
+const boardValues=()=>shelves.map(s=>s.map(p=>p.v));
+function movingGroup(i){
+  const n=bundleFrom(shelves[i].map(p=>p.v)).length;
+  return n?shelves[i].slice(-n):[];
+}
+function reveal(){shelves.forEach((s,i)=>{if(s.length&&canTake(i,rules,shipped))movingGroup(i).forEach(p=>shown.add(p.id));});}
+function why(a,b){const v=movingGroup(a).map(p=>p.v),d=shelves[b].map(p=>p.v);return legacy?legacyMoveIssue(v[0],d,b,rules):moveIssue(v,d,b,rules,shipped);}
 function hasMoves(){
-  return shelves.some((s,a)=>s.length&&shelves.some((d,b)=>a!==b&&!why(a,b)&&!(s.length===1&&!d.length&&a!==rules.n&&b!==rules.n&&a!==rules.e&&b!==rules.e)));
+  const special=i=>[rules.n,rules.e,rules.t,rules.s].includes(i);
+  return shelves.some((s,a)=>s.length&&canTake(a,rules,shipped)&&shelves.some((d,b)=>a!==b&&!why(a,b)&&!(s.length===1&&!d.length&&!special(a)&&!special(b))));
 }
-
+function signal(i,reason){
+  const town=T.towns[reason==='priority'?rules.p:rules.c];
+  toast((messages[reason]||T[reason]||'Сюда нельзя поставить посылку')+(['priority','expressShelf'].includes(reason)?town:''));
+  beep(150,.15,'square');const el=shelfEl(i);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+}
 function tap(i){
-  if(locked) return;
-  if(selected<0){ if(shelves[i].length){ selected=i; beep(520,.07); mark(); } return; }
-  if(selected===i){ selected=-1; mark(); return; }
-  const reason=why(selected,i);
-  if(reason){
-    toast(reason==='shortShelf'?L('На низкой полке только два места','This short shelf holds just two parcels'):reason==='expressShelf'?L('Эта полка только для города: ','This shelf is reserved for ')+T.towns[rules.c]:T[reason]); beep(150,.15,'square');
-    const el=shelfEl(i); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    return;
-  }
-  history.push(snapshot()); if(history.length>30) history.shift();
-  const from=boxRect(selected);
-  const p=shelves[selected].pop(); shelves[i].push(p); selected=-1;
-  const full=shelves[i].length===CAP&&shelves[i].every(x=>city(x)===city(p));
-  beep(330,.09,'triangle');
-  render(); slide(p.id,from);
-  if(full){
-    locked=true; shelves[i].forEach(x=>shown.add(x.id));
-    setTimeout(()=>{ van(i); shelves[i]=[]; locked=false; render(); persist(false); check(); },260);
-  } else { persist(false); check(); }
+  if(locked)return;
+  if(selected<0){if(shelves[i].length){if(!canTake(i,rules,shipped)){signal(i,'sealed');return;}selected=i;beep(520,.07);mark();}return;}
+  if(selected===i){selected=-1;mark();return;}
+  const reason=why(selected,i);if(reason){signal(i,reason);return;}
+  const origin=selected, group=movingGroup(origin), visualBefore=parcelEl(group[0].id).getBoundingClientRect();
+  shelves[origin].splice(-group.length);shelves[i].push(...group);selected=-1;
+  const uncovered=movingGroup(origin).filter(p=>isHidden(p.v)&&!shown.has(p.id));
+  const finished=readyDispatches(boardValues(),rules,shipped);
+  history.push({a:origin,b:i,count:group.length,sent:finished.map(n=>[n,shelves[n].map(p=>[p.id,p.v])])});
+  beep(330,.09,'triangle');render();
+  const flight=slide(group[0].id,visualBefore);
+  uncovered.forEach(p=>parcelEl(p.id)?.classList.add('label-reveal'));
+  if(finished.length)animateSend(finished,flight,()=>{finished.forEach(n=>{shelves[n]=[];});});
+  else{persist();check();}
+}
+function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}){
+  locked=true;
+  setTimeout(()=>{
+    for(const i of indices){
+      const shelf=shelfEl(i);
+      shelf?.classList.add(bonus?'bonus-dispatch':'is-dispatching');
+      if(!bonus)shelf?.querySelectorAll('.box').forEach((el,j)=>el.style.setProperty('--load-delay',((CAP-1-j)*28)+'ms'));
+    }
+    setTimeout(()=>{
+      const singleVan=bonus?indices.slice(0,1):indices.filter((i,j)=>{
+        const c=city(shelves[i][0]);
+        return !rules.dual.includes(c)||!indices.slice(0,j).some(other=>rules.dual.includes(city(shelves[other][0])));
+      });
+      singleVan.forEach((i,j)=>{if(j===0)van(i);else setTimeout(()=>{if(!$('app').hidden)van(i);},j*125);});
+      const releases=shipped===0&&count>0&&rules.s>=0;
+      remove();shipped+=count;
+      locked=false;render();persist();check();
+      if(releases)shelfEl(rules.s)?.classList.add('seal-release');
+    },reducedMotion()?35:315);
+  },flight);
 }
 function check(){
-  if(!shelves.some(s=>s.length)) return void setTimeout(win,500);
-  if(!hasMoves()) setTimeout(stuck,300);
+  if(!shelves.some(s=>s.length)){locked=true;return void setTimeout(win,reducedMotion()?55:450);}
+  if(!hasMoves())setTimeout(stuck,250);
 }
 
 // ---------- отрисовка ----------
 const shelfEl=i=>document.querySelector('.shelf[data-i="'+i+'"]');
-const boxRect=i=>shelfEl(i).lastElementChild.getBoundingClientRect();
-function boxHTML(p,top){
-  const hidden=p.v>=100&&!top&&!shown.has(p.id);
-  const k=kind(p), cls=k===1?' f':k===2?' h':'', tag=k===1?GLASS:k===2?WEIGHT:'';
-  if(hidden) return '<div class="box s" data-id="'+p.id+'">?'+tag+'</div>';
-  const c=city(p);
-  return '<div class="box'+cls+'" data-id="'+p.id+'"><span class="stamp" style="background:'+COLORS[c]+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[c]+'"/></svg></span><span class="town">'+T.towns[c]+'</span>'+tag+'</div>';
+function boxHTML(items,top){
+  const p=items[0],linked=items.length===2;
+  const concealed=isHidden(p.v)&&!top&&!shown.has(p.id);
+  const k=kind(p),c=city(p),attrs=' data-id="'+p.id+'"'+(linked?' data-link-id="'+items[1].id+'"':'');
+  const tag=linked?'<span class="parcel-size" aria-label="Занимает два места">×2</span>':k===1?GLASS:k===2?WEIGHT:'';
+  const base=linked?' is-double':k===1?' f':k===2?' h':'';
+  if(concealed)return '<div class="box s'+base+'"'+attrs+'>?'+tag+'</div>';
+  return '<div class="box'+base+(shipped===0&&rules.p===c?' urgent':'')+'"'+attrs+'><span class="stamp" style="background:'+COLORS[c]+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[c]+'"/></svg></span><span class="town">'+T.towns[c]+'</span>'+tag+'</div>';
 }
+const SEAL_HARDWARE='<span class="seal-bands" aria-hidden="true"><i></i><i></i><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="7" width="8" height="6" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2m-2.5 2v2"/></svg></b></span>';
+const TRANSIT_HARDWARE='<span class="tray-insignia" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4h14v-4"/></svg></span>';
 function layout(){
   const b=$('board'), n=shelves.length;
   const portrait=innerWidth<620&&innerWidth<innerHeight;
@@ -431,33 +445,59 @@ function render(){
   let html='';
   shelves.forEach((s,i)=>{
     if(i%perRow===0) html+=(i?'</div>':'')+'<div class="row">';
-    const type=i===rules.n?' cap2':i===rules.e?' express':''; 
-    const badge=i===rules.n?L('Макс. 2','Max 2'):i===rules.e?'★ '+T.towns[rules.c]:'';
-    html+='<div class="shelf'+type+'" data-i="'+i+'">'+(badge?'<span class="shelf-note">'+badge+'</span>':'')+s.map((p,j)=>boxHTML(p,j===s.length-1)).join('')+'</div>';
+    const sealed=i===rules.s&&!shipped;
+    const waiting=dispatchReady(s.map(p=>p.v),i,rules,shipped)&&(city(s[0])===rules.last||rules.dual.includes(city(s[0])));
+    const transit=i===rules.t;
+    const type=(sealed?' shelf-sealed':transit?' shelf-transit':i===rules.n?' cap2':i===rules.e?' express':'')+(waiting?' shelf-waiting':'')+(s.length?'':' is-empty');
+    const badge=sealed?'Пломба':waiting?'Ждёт рейс':transit?'Транзит · 1':i===rules.n?'Макс. 2':i===rules.e?'★ '+T.towns[rules.c]:'';
+    const parcels=parcelVisuals(s);
+    html+='<div class="shelf'+type+'" data-i="'+i+'">'+(sealed?SEAL_HARDWARE:transit?TRANSIT_HARDWARE:'')+(badge?'<span class="shelf-note">'+badge+'</span>':'')+parcels.map((p,j)=>boxHTML(p,j===parcels.length-1&&!sealed)).join('')+'</div>';
   });
   $('board').innerHTML=html+'</div><div id="toast"></div>';
-  $('level').textContent=T.level+' '+(save.level+1)+(save.level>=LEVELS.length?' · ∞':'');
-  $('goal').textContent=T.goal; $('music').setAttribute('aria-label',L('Музыка','Music')); $('music').setAttribute('aria-pressed',String(musicOn)); $('music').textContent=musicOn?'♫':'♪';
-  control('undo','undo',L('Отменить','Undo'),undos>0?L('Ходов: ','Left: ')+undos:L('Реклама · +5','Ad · +5'),undos<=0);
-  $('undo').disabled=!history.length;
-  control('extra',extraUsed?'check':'extra',extraUsed?L('Полка добавлена','Shelf added'):L('+1 полка','+1 shelf'),extraUsed?'':L('Реклама','Ad'),!extraUsed);
-  $('extra').disabled=extraUsed;
+  $('level').textContent=T.level+' '+(save.level+1)+(save.level>=FIRST_ENDLESS?' · ∞':'');
+  $('goal').textContent=T.goal;
+  const notices=[];
+  if(shipped===0&&rules.p>=0)notices.push('Сначала: '+T.towns[rules.p]);
+  if(rules.last>=0)notices.push('Последний рейс: '+T.towns[rules.last]);
+  if(rules.dual.length===2&&rules.dual.some(c=>shelves.some(s=>s.some(p=>city(p)===c))))notices.push('Один фургон: '+rules.dual.map(c=>T.towns[c]).join(' + '));
+  if(!legacy&&!notices.length&&MILESTONES[save.level+1]&&save.level+1!==FIRST_ENDLESS+1)notices.push('Новое: '+MILESTONES[save.level+1]);
+  if(notices.length){const el=document.createElement('span');el.className='shift-rule';el.textContent=notices.join(' · ');$('goal').append(el);}
+  $('music').setAttribute('aria-label',L('Музыка','Music')); $('music').setAttribute('aria-pressed',String(musicOn)); $('music').textContent=musicOn?'♫':'♪';
+  const undoLeft=save.undo+legacyUndos;
+  control('undo','undo','Назад',undoLeft?'Бонусов: '+undoLeft:'Реклама ×1',!undoLeft); $('undo').disabled=!history.length||!undoLeft&&!PLATFORM.supportsAd();
+  control('collect','check','Собрать',save.collect?'Бонусов: '+save.collect:'Реклама ×3',!save.collect); $('collect').disabled=!collectable().length||save.collect<=0&&!PLATFORM.supportsAd();
+  control('extra',extraUsed?'check':'extra',extraUsed?'Добавлена':'+1 полка',extraUsed?'':'Реклама ×1',!extraUsed);
+  $('extra').disabled=extraUsed||!PLATFORM.supportsAd();
   control('restart','restart',L('Заново','Restart'),'');
   $('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(save.sound?'<path d="M17 9a4 4 0 0 1 0 6"/>':'<path d="M16 9l6 6M22 9l-6 6"/>')+'</svg>';
   mark();
 }
-function mark(){ document.querySelectorAll('.shelf').forEach(el=>el.classList.toggle('sel',+el.dataset.i===selected)); }
+function mark(){
+  document.querySelectorAll('.shelf').forEach(el=>{
+    const i=+el.dataset.i;
+    el.classList.toggle('sel',i===selected);
+    el.classList.toggle('valid-drop',selected>=0&&selected!==i&&!why(selected,i));
+  });
+}
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parcelEl=id=>document.querySelector('.box[data-id="'+id+'"],.box[data-link-id="'+id+'"]');
 function slide(id,from){
-  const el=document.querySelector('.box[data-id="'+id+'"]'); if(!el) return;
-  const to=el.getBoundingClientRect();
-  el.style.transition='none'; el.style.transform='translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)';
-  void el.offsetWidth; el.style.transition=''; el.style.transform='';
+  const el=parcelEl(id); if(!el||reducedMotion()||!el.animate) return 0;
+  const to=el.getBoundingClientRect(), x=from.left-to.left, y=from.top-to.top;
+  const lift=Math.min(23,Math.max(8,Math.abs(x)*.13)), time=230;
+  el.style.zIndex='3';
+  el.animate([
+    {transform:`translate(${x}px,${y}px)`},
+    {transform:`translate(${x*.38}px,${y*.38-lift}px) rotate(${Math.sign(x)*2}deg)`,offset:.56},
+    {transform:'translate(0,0)'}
+  ],{duration:time,easing:'cubic-bezier(.23,.66,.28,1)'}).onfinish=()=>{el.style.zIndex='';};
+  return time;
 }
 function van(i){
   const el=shelfEl(i); if(!el) return;
   const r=el.getBoundingClientRect(), v=document.createElement('img');
   v.className='van mail-van'; v.alt=''; v.setAttribute('aria-hidden','true');
-  v.style.left=r.left+'px'; v.style.top=r.bottom+'px'; v.src='mail-van.webp';
+  v.style.left=r.left+'px'; v.style.top=r.bottom+'px'; v.src='./assets/63e3680df408201a/mail-van.webp';
   document.body.appendChild(v);
   v.addEventListener('animationend',()=>v.remove(),{once:true});
   setTimeout(()=>v.remove(),1500);
@@ -471,7 +511,7 @@ function modal(title,lines,buttons,receipt=null){
   const card=$('card');
   card.classList.toggle('shift-receipt',!!receipt);
   const number=receipt?String(receipt.completed).padStart(2,'0'):'';
-  const slip=receipt?'<div class="receipt-band"><div class="receipt-picture"><img alt="" src="mail-van.webp"></div><div class="receipt-stamp" aria-hidden="true">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
+  const slip=receipt?'<div class="receipt-band"><div class="receipt-picture"><img alt="" src="./assets/63e3680df408201a/mail-van.webp"></div><div class="receipt-stamp" aria-hidden="true">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
   const totals=receipt?'<div class="receipt-totals">'+L('Посылок отправлено','Parcels dispatched')+' <b>'+receipt.parcels+'</b></div>':'';
   card.innerHTML=slip+'<h2 id="modal-title">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+totals;
   buttons.forEach(([label,fn,alt])=>{ const b=document.createElement('button'); b.textContent=label; if(alt) b.className='alt'; b.onclick=fn; $('card').appendChild(b); });
@@ -480,93 +520,159 @@ function modal(title,lines,buttons,receipt=null){
 }
 function closeModal(){ $('modal').classList.remove('on'); }
 function help(){
-  const lines=[T.h1,T.h2,T.h3,T.h4]; if(save.level>=50)lines.push(L('Низкая полка вмещает две посылки. Полка со звездой принимает только указанный город.','Short shelves hold two parcels. Shelves marked with a star only accept the named town.')); if(PLATFORM.contact) lines.push(T.contact+': '+PLATFORM.contact);
-  modal(T.help,lines,[[T.ok,()=>closeModal()],[T.wipe,confirmWipe,true]]);
-}
-function confirmWipe(){ modal(T.wipe,[T.wipeText],[[T.wipeYes,wipe],[T.close,()=>closeModal(),true]]); }
-function wipe(){
-  try{localStorage.removeItem(SAVE)}catch(e){}
-  PLATFORM.store(null,true);
-  save={level:0,sound:save.sound,game:null,t:0}; solved=0; start(false);
+  const f=shiftRules(save.level,layoutRev),lines=[T.h1,T.h2];
+  if(legacy)lines.push('Продолжается начатая смена по прежним правилам: тяжёлое нельзя ставить над хрупким.');
+  if(!legacy&&f.fragile)lines.push('На хрупкой может лежать только одна обычная посылка.');
+  if(!legacy&&f.heavy)lines.push('Тяжёлая посылка ставится только на пустую полку.');
+  if(!legacy&&f.transit)lines.push('Транзитная ячейка удерживает одну посылку, но не отправляет её.');
+  if(!legacy&&f.sealed)lines.push('Пломба откроется после первой отправки.');
+  if(!legacy&&f.hidden)lines.push(T.h4);
+  if(!legacy&&f.priority)lines.push('Если указан первый город, его партия должна уехать первой.');
+  if(!legacy&&f.ribbon)lines.push('Две коробки с лентой переносятся вместе. Им нужно два места на полке.');
+  if(!legacy&&f.last)lines.push('Город последнего рейса можно собрать заранее, но его полка освободится только после всех остальных.');
+  if(!legacy&&f.dual)lines.push('Города двойного рейса должны быть собраны на двух полках одновременно. Их заберёт один фургон.');
+  if(!legacy&&(f.short||f.express))lines.push('Низкая полка держит максимум две посылки, полка со звездой принимает только отмеченный город.');
+  lines.push('За первое закрытие главы дают по одному бонусу каждого вида. После смены '+CAMPAIGN_LENGTH+' за каждые 10 новых смен дают один бонус. «Назад» стоит 1 ролик, «Собрать» — 3 ролика подряд.');
+  if(chapterEnd(save.level+1))lines.push('Золотая печать: закрой эту смену без бонусов. Печать останется на карте.');
+  modal(T.help,lines,[[T.ok,closeModal]]);
 }
 function win(){
-  PLATFORM.stop();
-  const completed=save.level+1;
-  save.level++;
-  shelves=[]; history=[]; save.game=null; save.t=Date.now();
-  try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}
-  PLATFORM.store(save,true);
-  solved++;
-  // полноэкранная реклама — только после нажатия «дальше», не на первых уровнях и не каждый раз
-  modal(T.done,[T.doneText],[[T.next,()=>{ closeModal(); if(save.level>=3&&solved%2===0) fullscreenAd(()=>start(false)); else start(false); }]],{completed,parcels:shiftParcels});
+  const completed=save.level+1,isNew=completed===save.best+1;
+  const grant=completionReward(completed,isNew),seal=earnsSeal(completed,usedBonus)&&!save.seals.includes(completed);
+  if(seal)save.seals.push(completed);
+  if(isNew){save.best=completed;save.undo+=grant.undo;save.collect+=grant.collect;}
+  shelves=[];history=[];save.game=null;store();
+  if(isNew)void PLATFORM.save(save,reason=>{
+    if(reason==='REVISION_CONFLICT')toast('Прогресс сохранён на устройстве. Для синхронизации переоткрой игру.');
+  });
+  const lines=[T.doneText];
+  if(grant.undo||grant.collect)lines.push((chapterEnd(completed)?'Глава закрыта: ':'Десять бесконечных смен: ')+[grant.undo&&'+1 «Назад»',grant.collect&&'+1 «Собрать»'].filter(Boolean).join(' и ')+'.');
+  if(seal)lines.push('Золотая печать за смену без бонусов.');
+  modal(T.done,lines,[[T.next,()=>openShift(completed)],['На карту',()=>{locked=false;closeModal();menu.show();},true]],{completed,parcels:shiftParcels,seal});
 }
 function stuck(){
-  if(hasMoves()||!shelves.some(s=>s.length)) return;
+  if(locked||$('app').hidden||hasMoves()||!shelves.some(s=>s.length)||$('modal').classList.contains('on'))return;
   const buttons=[];
-  if(history.length) buttons.push([undos>0?T.undo:T.undoAd,()=>{closeModal();undo()}]);
-  if(!extraUsed) buttons.push([T.extra,()=>{closeModal();addShelf()}]);
-  buttons.push([T.restart,()=>start(false),true]);
-  modal(T.stuck,[T.stuckText],buttons);
+  if(history.length&&(save.undo+legacyUndos>0||PLATFORM.supportsAd()))buttons.push([save.undo+legacyUndos?'Назад':'Назад за 1 ролик',()=>{closeModal();pressUndo();}]);
+  if(collectable().length&&(save.collect>0||PLATFORM.supportsAd()))buttons.push([save.collect?'Собрать полку':'Собрать за 3 ролика',()=>{closeModal();pressCollect();}]);
+  if(!extraUsed&&PLATFORM.supportsAd())buttons.push(['+1 полка за ролик',()=>{closeModal();offerAd('extra');}]);
+  buttons.push(['Заново',()=>start(false),true],['На карту',()=>{closeModal();menu.show();},true]);
+  modal(T.stuck,['Попробуй применить бонус или начать эту смену заново.'],buttons);
 }
-
-// ---------- реклама ----------
-function adState(on){
-  adOpen=on; audioSync();
-  if(on) PLATFORM.stop();
+function pressUndo(){
+  if(locked||!history.length)return;
+  if(save.undo+legacyUndos>0)undo();else offerAd('undo');
 }
-function fullscreenAd(done){
-  if(!PLATFORM.hasAds) return done();
-  let finished=false; const end=()=>{ if(finished) return; finished=true; adState(false); done(); };
-  PLATFORM.fullscreen(()=>adState(true),end);
+function pressCollect(){
+  if(locked||!collectable().length)return;
+  if(save.collect>0)chooseCollect();else offerAd('collect');
 }
-function rewarded(give){
-  if(!PLATFORM.hasAds){ give(); toast(T.noAds); return; }
-  let finished=false;
-  PLATFORM.rewarded(()=>adState(true),got=>{ if(finished) return; finished=true; adState(false); PLATFORM.play(); if(got) give(); else toast(T.noReward); });
+const adLabel={undo:'«Назад»',collect:'«Собрать полку»',extra:'«+1 полка»'};
+function offerAd(kind){
+  if(locked||pendingAd||adOpen||!PLATFORM.supportsAd())return;
+  pendingAd=adSeries(kind);drawAd();
 }
-
-// ---------- кнопки ----------
+function drawAd(){
+  const run=pendingAd;if(!run)return;
+  modal('Реклама за '+adLabel[run.kind],[
+    'Завершено: '+run.completed+' из '+run.required+'.',
+    run.required===3?'Нужны три завершённых ролика подряд. Если серия прервётся, она начнётся заново.':'Один завершённый ролик даёт бонус.'
+  ],[['Смотреть ролик '+(run.completed+1)+' / '+run.required,()=>watchAd(run)],['Прервать',()=>finishAd(run,'closed'),true]]);
+}
+async function watchAd(run){
+  if(pendingAd!==run||adOpen)return;
+  adOpen=true;audioSync();locked=true;
+  const card=$('card');
+  card.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{finishAd(run,await PLATFORM.rewarded());}
+  finally{adOpen=false;locked=false;audioSync();}
+}
+function finishAd(run,result){
+  if(pendingAd!==run)return;
+  const updated=adResult(run,result);
+  if(updated.status==='waiting'){pendingAd=updated;drawAd();return;}
+  pendingAd=null;closeModal();
+  if(updated.status!=='earned'){toast(result==='unavailable'?'Реклама недоступна. Бонус не начислен.':'Серия прервана. Бонус не начислен.');return;}
+  if(run.kind==='extra'){locked=false;addShelf();return;}
+  save[run.kind]++;render();persist();toast('Бонус '+adLabel[run.kind]+' начислен.');
+}
 function undo(){
-  if(locked||!history.length) return;
-  if(undos<=0) return rewarded(()=>{ undos+=5; render(); persist(false); });
-  undos--; shelves=restore(history.pop());
-  if(extraUsed&&shelves.length<baseShelfCount+1) shelves.push([]);
-  selected=-1; render(); persist(false);
+  if(locked||!history.length||save.undo+legacyUndos<=0)return;
+  const h=history.pop();if(legacyUndos>0)legacyUndos--;else save.undo--;usedBonus=true;
+  if(h.legacyBefore){shelves=restore(h.legacyBefore);shipped=h.shippedBefore;}
+  else if(h.before){shelves=restore(h.before);shipped-=h.count??1;save.collect++;}
+  else if(h.count===undefined){
+    if(h.sent){shelves[h.b]=restore([h.sent])[0];shipped--;}
+    shelves[h.a].push(shelves[h.b].pop());
+  }else{
+    for(const [index,parcels] of h.sent)shelves[index]=restore([parcels])[0];
+    shipped-=h.sent.length;
+    shelves[h.a].push(...shelves[h.b].splice(-h.count));
+  }
+  if(extraUsed&&shelves.length<baseShelfCount+1)shelves.push([]);
+  selected=-1;render();persist();
+}
+function collectable(){
+  const counts=new Map();
+  shelves.forEach((s,i)=>{if(canTake(i,rules,shipped))s.forEach(p=>{const c=city(p);counts.set(c,(counts.get(c)||0)+1);});});
+  return [...counts].filter(([c,n])=>n===CAP&&(shipped>0||rules.p<0||c===rules.p)
+    &&(c!==rules.last||shipped>=rules.total-1)
+    &&(!rules.dual.includes(c)||waitingPartner(c)>=0)).map(([c])=>c);
+}
+function chooseCollect(){
+  if(locked||save.collect<=0)return;
+  const towns=collectable();if(!towns.length)return;
+  modal('Собрать одну полку',['Выбери город. Бонус найдёт четыре его посылки на открытых полках и сразу отправит их.'],[...towns.map(c=>[T.towns[c],()=>{closeModal();collect(c);}]),[T.close,closeModal,true]]);
+}
+function waitingPartner(c){
+  if(!rules.dual.includes(c))return -1;
+  const other=rules.dual.find(x=>x!==c);
+  return shelves.findIndex((s,i)=>s.length&&city(s[0])===other&&dispatchReady(s.map(p=>p.v),i,rules,shipped));
+}
+function collect(c){
+  if(locked||save.collect<=0||!collectable().includes(c))return;
+  const anchor=shelves.findIndex((s,i)=>canTake(i,rules,shipped)&&s.some(p=>city(p)===c)),partner=waitingPartner(c);
+  const next=shelves.map((s,i)=>i===partner?[]:canTake(i,rules,shipped)?s.filter(p=>city(p)!==c):s.slice());
+  const firstCount=partner<0?1:2;
+  const cascade=readyDispatches(next.map(s=>s.map(p=>p.v)),rules,shipped+firstCount);
+  cascade.forEach(i=>{next[i]=[];});
+  const count=firstCount+cascade.length;
+  history.push({before:snapshot(),count});save.collect--;usedBonus=true;selected=-1;mark();
+  shelves.forEach((s,i)=>{if(canTake(i,rules,shipped))s.forEach(p=>{if(city(p)===c||i===partner||cascade.includes(i))parcelEl(p.id)?.classList.add('bonus-parcel');});});
+  animateSend([anchor,...new Set([partner,...cascade].filter(i=>i>=0&&i!==anchor))],0,()=>{shelves=next;},{bonus:true,count});
 }
 function addShelf(){
-  if(extraUsed||locked) return;
-  rewarded(()=>{ extraUsed=true; shelves.push([]); selected=-1; render(); persist(false); });
+  if(extraUsed||locked)return;
+  extraUsed=true;usedBonus=true;shelves.push([]);selected=-1;render();persist();
 }
 $('board').addEventListener('pointerdown',e=>{ const s=e.target.closest('.shelf'); if(s) tap(+s.dataset.i); });
-$('undo').onclick=undo;
-$('extra').onclick=addShelf;
+$('undo').onclick=pressUndo;
+$('collect').onclick=pressCollect;
+$('show-map').onclick=()=>{if(!locked){selected=-1;mark();menu.show();}};
+$('extra').onclick=()=>{if(!extraUsed)offerAd('extra');};
 $('restart').onclick=()=>{ if(!locked) start(false) };
-$('help').onclick=help;
+$('help').onclick=()=>{if(!locked)help()};
 $('music').onclick=()=>{
   musicOn=!musicOn;musicUnlocked=true;
   try{localStorage.setItem('night-mail-music-v1',musicOn?'on':'off')}catch{}
-  musicSync();render();
+  musicSync();if(!locked&&shelves.length)render();else $('music').setAttribute('aria-pressed',String(musicOn));
 };
 document.addEventListener('pointerdown',()=>{ if(!musicUnlocked){ musicUnlocked=true; if(musicOn)musicSync(); } },{once:true});
-$('sound').onclick=()=>{ save.sound=!save.sound; audioSync(); render(); persist(false); };
-addEventListener('resize',()=>{ if(shelves.length) render() });
+$('sound').onclick=()=>{ save.sound=!save.sound; audioSync(); if(!locked&&shelves.length)render(); if(!$('app').hidden&&shelves.length&&!locked)persist();else store(); };
+addEventListener('resize',()=>{if(shelves.length&&!$('app').hidden&&!locked)render();});
 
 // ---------- запуск ----------
 async function boot(){
-  const info=await PLATFORM.init();
-  const lang=info.lang||(navigator.language||'ru').slice(0,2);
-  T=['ru','be','kk','uk','uz'].includes(lang)?TEXT.ru:TEXT.en;
-  document.documentElement.lang=T===TEXT.ru?'ru':'en'; document.title=T.title;
-  const local=readLocal(); if(local) save=Object.assign(save,local);
-  if(info.save&&info.save.t>save.t) save=Object.assign(save,info.save);
-  PLATFORM.onPause(v=>{platformPause=v;audioSync()});
-  if(!Number.isSafeInteger(save.level)||save.level<0) save.level=0;
-  const first=!local&&save.level===0;
-  start(true);
-  PLATFORM.ready();
-  if(first) help();
+  document.documentElement.lang='ru';document.title='Ночная почта';
+  const cloudOld=await PLATFORM.init();
+  save=reconcileProgress({localNew:readLocal(),localOld:readLocal(OLD_LOCAL_KEY),cloudOld,defaults:newSave(),makeLegacyShift});
+  if(save.game&&(!Array.isArray(save.game.shelves)||!Array.isArray(save.game.history)||!Array.isArray(save.game.shown)||!Number.isSafeInteger(save.game.shipped)))save.game=null;
+  menu=attachMenu({progress:()=>({best:save.best,undo:save.undo,collect:save.collect,seals:save.seals,active:save.game?.level??null}),openShift,milestones:MILESTONES,practice:false,ranking:false});
+  menu.show();PLATFORM.ready();
 }
 boot();
 })();
 </script>
 </html>
+
+
