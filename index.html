@@ -143,6 +143,39 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
   .mail-van{animation:mail-still .34s linear forwards}
   @keyframes mail-still{0%,90%{transform:translateY(-100%);opacity:1}100%{transform:translateY(-100%);opacity:0}}
 }
+
+.dispatch-controls{margin-bottom:5px;padding:5px;gap:6px;border:1px solid #79513a;border-radius:13px;
+ background:repeating-linear-gradient(86deg,#382522 0,#452d24 3px,#422920 7px);box-shadow:0 6px 12px #070d18a0}
+.dispatch-controls button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:48px;
+ padding:3px 4px;border:1px solid #a87b52;border-radius:8px;
+ background:linear-gradient(180deg,#46414a,#292a35);box-shadow:inset 0 1px 0 #f6dbac24,0 2px 3px #0e0a09c0;
+ color:#f8e6c6;text-align:left;}
+.dispatch-controls .control-icon{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;
+ border:1px solid #bd9566;border-radius:5px;color:#ffdb9d;background:#342b2c;box-shadow:inset 0 1px 1px #0005}
+.dispatch-controls .control-icon svg{width:15px;height:15px}
+.dispatch-controls .control-copy{display:grid;gap:2px;min-width:0}
+.dispatch-controls strong{font:800 clamp(10px,3.2vw,14px)/1.12 system-ui,sans-serif}
+.dispatch-controls small{font:700 clamp(8px,2.4vw,11px)/1.1 system-ui,sans-serif;color:#f0d7b1}
+.dispatch-controls button.has-ad{border-color:#f0b970;background:linear-gradient(170deg,#7e542f,#50301c)}
+.dispatch-controls button:active:not(:disabled){transform:translateY(1px)}
+.dispatch-controls button:disabled{opacity:1;color:#c6bbb1;background:#353134;border-color:#795c47;box-shadow:inset 0 1px #d5bd8c13}
+.dispatch-controls button:disabled .control-icon,.dispatch-controls button:disabled small{color:#c6b5a1;border-color:#8f7157}
+#card.shift-receipt{padding:0 18px 17px;border-radius:13px;background:repeating-linear-gradient(0deg,#f3dfb9 0,#f6e4c4 2px,#f6e4c4 6px);color:#322215;border:1px solid #c1915b;box-shadow:0 18px 50px #010613ac;width:min(100%,360px)}
+.receipt-band{position:relative;margin:0 -18px 14px;padding:9px 18px 5px;
+ background:#203048 radial-gradient(ellipse at 38% 100%,#7a593f,transparent 70%);border-bottom:3px double #b9815c}
+.receipt-picture img{display:block;width:clamp(90px,31vw,138px);height:auto;margin:auto;filter:drop-shadow(0 3px 3px #070c16ad)}
+.receipt-stamp{position:absolute;right:13px;top:11px;width:33px;height:33px;display:grid;place-items:center;transform:rotate(12deg);
+ border:2px dashed #ffda92;border-radius:50%;color:#ffe7b7;background:#8e5833}
+.receipt-stamp svg{width:20px;height:20px}
+.receipt-kicker{font-size:clamp(9px,2.8vw,11px);font-weight:900;letter-spacing:.13em;color:#694329}
+#card.shift-receipt h2{margin:5px 0 4px;font-size:clamp(23px,7vw,32px);line-height:1.04}
+#card.shift-receipt p{margin:7px 0 10px;color:#4f3927;font-size:15px}
+.receipt-totals{display:flex;justify-content:space-between;align-items:center;gap:9px;border-top:1px dashed #ab805b;border-bottom:1px dashed #ab805b;padding:5px 2px;font-size:13px;font-weight:650}
+.receipt-totals b{font-size:17px}
+#card.shift-receipt button{min-height:46px;color:#241a10;background:linear-gradient(#ffce86,#df9b53);border-color:#8f5930;font-weight:850;margin-top:12px}
+#card.shift-receipt button:focus-visible{outline:2px solid #754420;outline-offset:3px}
+@media(max-height:500px){.dispatch-controls button{min-height:43px}.dispatch-controls{margin-bottom:2px}.receipt-picture img{width:92px}}
+@media(max-width:350px){.dispatch-controls button{gap:3px;padding:3px 2px}.dispatch-controls .control-icon{width:20px;height:20px}.dispatch-controls .control-icon svg{width:13px;height:13px}}
 </style>
 <div id="app">
   <header>
@@ -151,13 +184,13 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
     <div class="audio-controls"><button id="sound" aria-label="Звук"></button><button id="music" aria-label="Музыка" aria-pressed="false">♪</button></div>
   </header>
   <main id="board"></main>
-  <footer>
+  <footer class="dispatch-controls" aria-label="Управление сменой">
     <button id="undo"></button>
     <button id="extra"></button>
     <button id="restart"></button>
   </footer>
 </div>
-<div id="modal"><div id="card"></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="card"></div></div>
 <audio id="ambience" src="night-shift.mp3" preload="none" loop></audio>
 <script>
 (function(){
@@ -269,7 +302,7 @@ const PLATFORM=(()=>{
   };
 })();
 let T=TEXT.ru;
-let rules={n:-1,e:-1,c:-1};
+let rules={n:-1,e:-1,c:-1}, baseShelfCount=0, shiftParcels=0;
 let save={level:0,sound:true,game:null,t:0};
 let shelves=[], history=[], undos=FREE_UNDO, extraUsed=false, selected=-1, locked=false, shown=new Set(), solved=0;
 
@@ -312,7 +345,7 @@ function persist(cloud){
 const snapshot=()=>shelves.map(s=>s.map(p=>[p.id,p.v]));
 const restore=data=>data.map(s=>s.map(([id,v])=>({id,v})));
 function start(resume){
-  const shift=makeShift(save.level);rules=shift.r;
+  const shift=makeShift(save.level);rules=shift.r; baseShelfCount=shift.b.length; shiftParcels=shift.b.reduce((n,x)=>n+x.length,0);
   const g=resume&&save.game&&save.game.level===save.level?save.game:null;
   if(g){ shelves=restore(g.shelves); undos=g.undos; extraUsed=g.extraUsed; shown=new Set(g.shown); history=g.history||[]; }
   else{
@@ -379,6 +412,19 @@ function layout(){
   return perRow;
 }
 const L=(ru,en)=>T===TEXT.ru?ru:en;
+const dispatchIcons={
+  undo:'<path d="M9 5 4 10l5 4M5 10h8a6 6 0 0 1 0 12h-2"/>',
+  extra:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>',
+  restart:'<path d="M20 10a8 8 0 1 0-1.6 7.5M20 5v5h-5"/>',
+  check:'<path d="m5 12 4 4 10-10"/>'
+};
+function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+dispatchIcons[name]+'</svg>';}
+function control(id,glyph,label,meta,ad=false){
+  const b=$(id);
+  b.classList.toggle('has-ad',ad);
+  b.innerHTML='<span class="control-icon">'+icon(glyph)+'</span><span class="control-copy"><strong>'+label+'</strong>'+(meta?'<small>'+meta+'</small>':'')+'</span>';
+  b.setAttribute('aria-label',label+(meta?', '+meta:''));
+}
 function render(){
   reveal();
   const perRow=layout();
@@ -392,11 +438,11 @@ function render(){
   $('board').innerHTML=html+'</div><div id="toast"></div>';
   $('level').textContent=T.level+' '+(save.level+1)+(save.level>=LEVELS.length?' · ∞':'');
   $('goal').textContent=T.goal; $('music').setAttribute('aria-label',L('Музыка','Music')); $('music').setAttribute('aria-pressed',String(musicOn)); $('music').textContent=musicOn?'♫':'♪';
-  $('undo').textContent=undos>0?T.undo+' ('+undos+')':T.undoAd;
+  control('undo','undo',L('Отменить','Undo'),undos>0?L('Ходов: ','Left: ')+undos:L('Реклама · +5','Ad · +5'),undos<=0);
   $('undo').disabled=!history.length;
-  $('extra').textContent=extraUsed?T.extraUsed:T.extra;
+  control('extra',extraUsed?'check':'extra',extraUsed?L('Полка добавлена','Shelf added'):L('+1 полка','+1 shelf'),extraUsed?'':L('Реклама','Ad'),!extraUsed);
   $('extra').disabled=extraUsed;
-  $('restart').textContent=T.restart;
+  control('restart','restart',L('Заново','Restart'),'');
   $('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(save.sound?'<path d="M17 9a4 4 0 0 1 0 6"/>':'<path d="M16 9l6 6M22 9l-6 6"/>')+'</svg>';
   mark();
 }
@@ -421,10 +467,16 @@ let toastTimer=0;
 function toast(text){ const t=$('toast'); if(!t) return; t.textContent=text; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{const e=$('toast'); if(e) e.textContent=''},2600); }
 
 // ---------- окна ----------
-function modal(title,lines,buttons){
-  $('card').innerHTML='<h2>'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('');
+function modal(title,lines,buttons,receipt=null){
+  const card=$('card');
+  card.classList.toggle('shift-receipt',!!receipt);
+  const number=receipt?String(receipt.completed).padStart(2,'0'):'';
+  const slip=receipt?'<div class="receipt-band"><div class="receipt-picture"><img alt="" src="mail-van.webp"></div><div class="receipt-stamp" aria-hidden="true">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
+  const totals=receipt?'<div class="receipt-totals">'+L('Посылок отправлено','Parcels dispatched')+' <b>'+receipt.parcels+'</b></div>':'';
+  card.innerHTML=slip+'<h2 id="modal-title">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+totals;
   buttons.forEach(([label,fn,alt])=>{ const b=document.createElement('button'); b.textContent=label; if(alt) b.className='alt'; b.onclick=fn; $('card').appendChild(b); });
   $('modal').classList.add('on');
+  if(receipt) card.querySelector('button')?.focus({preventScroll:true});
 }
 function closeModal(){ $('modal').classList.remove('on'); }
 function help(){
@@ -439,13 +491,14 @@ function wipe(){
 }
 function win(){
   PLATFORM.stop();
+  const completed=save.level+1;
   save.level++;
   shelves=[]; history=[]; save.game=null; save.t=Date.now();
   try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}
   PLATFORM.store(save,true);
   solved++;
   // полноэкранная реклама — только после нажатия «дальше», не на первых уровнях и не каждый раз
-  modal(T.done,[T.doneText],[[T.next,()=>{ closeModal(); if(save.level>=3&&solved%2===0) fullscreenAd(()=>start(false)); else start(false); }]]);
+  modal(T.done,[T.doneText],[[T.next,()=>{ closeModal(); if(save.level>=3&&solved%2===0) fullscreenAd(()=>start(false)); else start(false); }]],{completed,parcels:shiftParcels});
 }
 function stuck(){
   if(hasMoves()||!shelves.some(s=>s.length)) return;
@@ -477,7 +530,7 @@ function undo(){
   if(locked||!history.length) return;
   if(undos<=0) return rewarded(()=>{ undos+=5; render(); persist(false); });
   undos--; shelves=restore(history.pop());
-  if(extraUsed&&shelves.length<LEVELS[save.level].length+1) shelves.push([]);
+  if(extraUsed&&shelves.length<baseShelfCount+1) shelves.push([]);
   selected=-1; render(); persist(false);
 }
 function addShelf(){
