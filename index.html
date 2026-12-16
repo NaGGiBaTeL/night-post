@@ -113,6 +113,8 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
 
 .audio-controls{display:flex;gap:4px}#music{background:#191f2bd9;padding:0;min-width:40px;font-size:21px}
 #music[aria-pressed=true]{color:#241b17;background:#f2c37b;border-color:#ffe8b1}
+#shift-lives{display:block;color:#ffaea7;font:800 clamp(10px,2.4vw,14px)/1.15 system-ui,sans-serif;letter-spacing:.16em;margin-top:5px}
+#shift-lives .spent{color:#a7a09f}
 .shelf{position:relative;touch-action:manipulation}
 /* A flying parcel can visually overlap another shelf but must never steal its tap. */
 .shelf .box{pointer-events:none}
@@ -227,7 +229,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
   <header>
     <span class="window-rain" aria-hidden="true"></span>
     <div class="nav-controls"><button id="show-map" aria-label="В главное меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button><button id="help" aria-label="Как играть">?</button></div>
-    <h1><span id="level"></span><small id="goal"></small></h1>
+    <h1><span id="level"></span><small id="goal"></small><span id="shift-lives" role="status"></span></h1>
     <div class="audio-controls"><button id="sound" aria-label="Звук"></button><button id="music" aria-label="Музыка" aria-pressed="false">♪</button></div>
   </header>
   <main id="board"></main>
@@ -286,6 +288,8 @@ const PLATFORM=platformClient();
 let T=TEXT.ru;
 let rules={n:-1,e:-1,c:-1}, baseShelfCount=0, shiftParcels=0;
 const newSave=()=>({level:0,best:0,undo:0,collect:0,seals:[],sound:true,game:null,parkedFrontier:null,pendingCloud:null,t:0});
+const MAX_SHIFT_LIVES=3;
+let lives=MAX_SHIFT_LIVES;
 let save=newSave(), menu;
 let shelves=[],history=[],shipped=0,extraUsed=false,usedBonus=false,selected=-1,locked=false,shown=new Set(),pendingAd=null,layoutRev=SHIFT_REVISION,legacy=false,legacyUndos=0;
 
@@ -324,7 +328,7 @@ function store(){
   try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}
 }
 function persist(){
-  save.game={format:2,revision:layoutRev,legacy,legacyUndos,level:save.level,shelves:snapshot(),extraUsed,usedBonus,shown:[...shown],shipped,history};
+  save.game={format:2,revision:layoutRev,legacy,legacyUndos,level:save.level,shelves:snapshot(),extraUsed,usedBonus,shown:[...shown],shipped,history,lives};
   if(save.level===save.best)save.parkedFrontier=null;
   store();
 }
@@ -346,9 +350,10 @@ function start(resume){
   const g=old&&(old.format===2||!changed)?old:null;
   if(g){shelves=restore(g.shelves);extraUsed=g.extraUsed;shown=new Set(g.shown);history=g.history;shipped=g.shipped;usedBonus=g.usedBonus===undefined?true:!!g.usedBonus;}
   else{let id=0;shelves=shift.b.map(s=>s.map(v=>({id:id++,v})));extraUsed=false;shown=new Set();history=[];shipped=0;usedBonus=false;}
+  lives=Number.isInteger(g?.lives)?Math.min(MAX_SHIFT_LIVES,Math.max(0,g.lives)):MAX_SHIFT_LIVES;
   selected=-1;locked=false;acceptingShelfTaps=false;pendingShelfTaps.length=0;
   closeModal();render();persist();
-  if(!shelves.some(s=>s.length))check();
+  if(lives===0)loseShift();else if(!shelves.some(s=>s.length))check();
 }
 const boardValues=()=>shelves.map(s=>s.map(p=>p.v));
 function movingGroup(i){
@@ -374,7 +379,7 @@ function tap(i){
   }
   if(selected<0){if(shelves[i].length){if(!canTake(i,rules,shipped)){signal(i,'sealed');return;}selected=i;beep(520,.07);mark();}return;}
   if(selected===i){selected=-1;mark();return;}
-  const reason=why(selected,i);if(reason){signal(i,reason);return;}
+  const reason=why(selected,i);if(reason){signal(i,reason);loseLife();return;}
   const origin=selected, group=movingGroup(origin), visualBefore=parcelEl(group[0].id).getBoundingClientRect();
   shelves[origin].splice(-group.length);shelves[i].push(...group);selected=-1;
   const uncovered=movingGroup(origin).filter(p=>isHidden(p.v)&&!shown.has(p.id));
@@ -467,8 +472,13 @@ function control(id,glyph,label,meta,ad=false){
   b.innerHTML='<span class="control-icon">'+icon(glyph)+'</span><span class="control-copy"><strong>'+label+'</strong>'+(meta?'<small>'+meta+'</small>':'')+'</span>';
   b.setAttribute('aria-label',label+(meta?', '+meta:''));
 }
+function renderLives(){
+  const el=$('shift-lives');
+  el.setAttribute('aria-label','Жизни: '+lives+' из '+MAX_SHIFT_LIVES);
+  el.innerHTML='<span aria-hidden="true">'+'♥'.repeat(lives)+'<span class="spent">'+'♡'.repeat(MAX_SHIFT_LIVES-lives)+'</span></span>';
+}
 function render(){
-  reveal();
+  renderLives();reveal();
   const perRow=layout();
   let html='';
   shelves.forEach((s,i)=>{
@@ -547,8 +557,37 @@ function modal(title,lines,buttons,receipt=null){
   if(receipt) card.querySelector('button')?.focus({preventScroll:true});
 }
 function closeModal(){ $('modal').classList.remove('on'); }
+function loseLife(){
+  lives=Math.max(0,lives-1);
+  renderLives();persist();
+  if(lives===0)loseShift();
+}
+function loseShift(message=''){
+  locked=true;acceptingShelfTaps=false;pendingShelfTaps.length=0;selected=-1;mark();
+  const lines=['Жизни закончились. Начни смену заново или верни одну жизнь за рекламу.'];
+  if(message)lines.push(message);
+  if(!PLATFORM.supportsAd()&&!message)lines.push('В этой версии реклама сейчас недоступна.');
+  modal('Смена не пройдена',lines,[
+    ['Реклама: продолжить',reviveShift],
+    ['Начать заново',()=>{if(!adOpen)start(false);},true]
+  ]);
+  $('card').querySelector('button')?.focus({preventScroll:true});
+}
+async function reviveShift(){
+  if(lives!==0||adOpen)return;
+  if(!PLATFORM.supportsAd()){loseShift('Реклама недоступна. Начисления нет.');return;}
+  adOpen=true;audioSync();
+  $('card').querySelectorAll('button').forEach(b=>b.disabled=true);
+  let result='unavailable';
+  try{result=await PLATFORM.rewarded();}catch{}finally{adOpen=false;audioSync();}
+  if(result!=='rewarded'){
+    loseShift(result==='closed'?'Ролик не досмотрен. Жизнь не восстановилась.':'Реклама недоступна. Попробуй ещё раз.');
+    return;
+  }
+  lives=1;usedBonus=true;locked=false;closeModal();render();persist();check();
+}
 function help(){
-  const f=shiftRules(save.level,layoutRev),lines=[T.h1,T.h2];
+  const f=shiftRules(save.level,layoutRev),lines=[T.h1,T.h2,'В смене три жизни. Неверный перенос отнимает одну.'];
   if(legacy)lines.push('Продолжается начатая смена по прежним правилам: тяжёлое нельзя ставить над хрупким.');
   if(!legacy&&f.fragile)lines.push('На хрупкой может лежать только одна обычная посылка.');
   if(!legacy&&f.heavy)lines.push('Тяжёлая посылка ставится только на пустую полку.');
