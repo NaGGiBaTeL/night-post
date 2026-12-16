@@ -113,7 +113,9 @@ footer button{padding:3px 4px;line-height:1.1;font-size:clamp(11px,3.3vw,14px)}
 
 .audio-controls{display:flex;gap:4px}#music{background:#191f2bd9;padding:0;min-width:40px;font-size:21px}
 #music[aria-pressed=true]{color:#241b17;background:#f2c37b;border-color:#ffe8b1}
-.shelf{position:relative}
+.shelf{position:relative;touch-action:manipulation}
+/* A flying parcel can visually overlap another shelf but must never steal its tap. */
+.shelf .box{pointer-events:none}
 .shelf.cap2{background-color:#2a262d;border-bottom-color:#b9adb0}
 .shelf.express{border-bottom-color:#e0ac60}
 .shelf-note{position:absolute;inset:1px 2px auto;pointer-events:none;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;background:#201c1ae8;color:#ffe4ad;border-radius:4px;font-size:clamp(8px,2.2vw,12px);line-height:1.28;font-weight:800}
@@ -291,6 +293,8 @@ const city=p=>Math.floor((p.v%100)/3), kind=p=>(p.v%100)%3;
 
 // ---------- звук ----------
 let ac=null, adOpen=false, platformPause=false;
+const pendingShelfTaps=[];
+let acceptingShelfTaps=false;
 let musicOn=false,musicUnlocked=false;
 try{musicOn=localStorage.getItem('night-mail-music-v1')==='on'}catch{}
 function musicSync(){
@@ -342,7 +346,8 @@ function start(resume){
   const g=old&&(old.format===2||!changed)?old:null;
   if(g){shelves=restore(g.shelves);extraUsed=g.extraUsed;shown=new Set(g.shown);history=g.history;shipped=g.shipped;usedBonus=g.usedBonus===undefined?true:!!g.usedBonus;}
   else{let id=0;shelves=shift.b.map(s=>s.map(v=>({id:id++,v})));extraUsed=false;shown=new Set();history=[];shipped=0;usedBonus=false;}
-  selected=-1;locked=false;closeModal();render();persist();
+  selected=-1;locked=false;acceptingShelfTaps=false;pendingShelfTaps.length=0;
+  closeModal();render();persist();
   if(!shelves.some(s=>s.length))check();
 }
 const boardValues=()=>shelves.map(s=>s.map(p=>p.v));
@@ -362,7 +367,11 @@ function signal(i,reason){
   beep(150,.15,'square');const el=shelfEl(i);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
 }
 function tap(i){
-  if(locked)return;
+  if(!shelves[i])return;
+  if(locked){
+    if(acceptingShelfTaps&&pendingShelfTaps.length<12)pendingShelfTaps.push(i);
+    return;
+  }
   if(selected<0){if(shelves[i].length){if(!canTake(i,rules,shipped)){signal(i,'sealed');return;}selected=i;beep(520,.07);mark();}return;}
   if(selected===i){selected=-1;mark();return;}
   const reason=why(selected,i);if(reason){signal(i,reason);return;}
@@ -378,7 +387,7 @@ function tap(i){
   else{persist();check();}
 }
 function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}){
-  locked=true;
+  locked=true;acceptingShelfTaps=true;
   const dispatch=()=>{
     for(const i of indices){
       const shelf=shelfEl(i);
@@ -393,8 +402,11 @@ function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}
       singleVan.forEach((i,j)=>{if(j===0)van(i);else setTimeout(()=>{if(!$('app').hidden)van(i);},j*125);});
       const releases=shipped===0&&count>0&&rules.s>=0;
       remove();shipped+=count;
-      locked=false;render();persist();check();
+      acceptingShelfTaps=false;locked=false;render();persist();check();
       if(releases)shelfEl(rules.s)?.classList.add('seal-release');
+      // Replay taps in order against the post-shipment board and its current rules.
+      // Stop if one of them starts another shipment.
+      while(!locked&&pendingShelfTaps.length)tap(pendingShelfTaps.shift());
     },reducedMotion()?35:315);
   };
   setTimeout(()=>{
@@ -409,7 +421,10 @@ function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}
   },flight);
 }
 function check(){
-  if(!shelves.some(s=>s.length)){locked=true;return void setTimeout(win,reducedMotion()?55:450);}
+  if(!shelves.some(s=>s.length)){
+    pendingShelfTaps.length=0;locked=true;
+    return void setTimeout(win,reducedMotion()?55:450);
+  }
   if(!hasMoves())setTimeout(stuck,250);
 }
 
