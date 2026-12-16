@@ -214,6 +214,73 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
   .shelf.is-dispatching .box{opacity:.65}
 }
 </style><link rel="stylesheet" href="./assets/44e74f88ea44f7a6/menu.css">
+<style>
+/* Fit the whole chapter route and its controls in the actual game viewport. */
+#main-menu{overflow:hidden;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+#main-menu .menu-shell{height:100%;display:flex;flex-direction:column;gap:6px}
+#main-menu .menu-hero{min-height:0;flex:none;margin:0;padding:clamp(6px,1.35dvh,14px) 8px}
+#main-menu .menu-hero h1{font-size:clamp(23px,5.6dvh,40px);margin-bottom:2px}
+#main-menu .menu-kicker{margin-bottom:2px}
+#main-menu .menu-hero p{font-size:clamp(10px,2.1dvh,14px)}
+#main-menu .menu-tabs{flex:none;margin:0}
+#main-menu .menu-tabs button{min-height:clamp(32px,6dvh,44px)}
+#main-menu .menu-panel{min-height:0;flex:1;padding:clamp(5px,1.2dvh,10px)}
+#shift-map{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px}
+#shift-map .atlas-ledger{padding:0 1px 3px}
+#shift-map .map-controls,#shift-map #chapter-copy,#shift-map #main-continue{margin:0}
+#shift-map .map-controls button{min-height:clamp(30px,6dvh,44px);min-width:36px}
+#shift-map #main-continue{min-height:clamp(36px,7dvh,46px)}
+#shift-map .atlas-viewport{width:min(100%,520px);height:100%;min-height:0;overflow:hidden;container-type:size}
+#shift-map #shift-grid{height:100%;max-height:none;aspect-ratio:auto}
+#shift-map #shift-grid .atlas-pin{width:clamp(28px,13cqh,48px);height:clamp(28px,13cqh,48px)}
+#shift-map .atlas-medal strong{font-size:clamp(13px,5.6cqh,24px)}
+#shift-map .atlas-pin small{font-size:clamp(8px,2.9cqh,11px);padding:1px 3px}
+/* A brass-framed night atlas, with the current stop lit like a station lamp. */
+#main-menu .menu-tabs:has(#tab-leaders[hidden]){display:none}
+#main-menu .menu-hero{
+  border-color:#bc8c5c;border-radius:13px;
+  background:linear-gradient(90deg,#1d202b50,#111b2fe8 49%,#14172765),url(./assets/44e74f88ea44f7a6/night-window.jpg) center 46%/cover;
+  box-shadow:inset 0 0 0 2px #fbc17422,0 6px 16px #0a101a80;
+}
+#main-menu .menu-hero h1{color:#ffe8bd;letter-spacing:-.02em}
+#shift-map{
+  border-color:#846345;border-radius:12px;
+  background:radial-gradient(ellipse at 50% 20%,#2d384c,#172335 75%);
+  box-shadow:inset 0 0 0 1px #e7ae6625,0 7px 22px #080f1c7d;
+}
+#shift-map .atlas-kicker{display:flex;align-items:center;gap:4px}
+#shift-map .atlas-kicker::before{content:"✦";color:#ffd18d}
+#shift-map .atlas-sheet h2{color:#fff0d3}
+#shift-map .map-controls button{border:1px solid #a87d59;background:linear-gradient(#3d4860,#202b3d);color:#ffdcac}
+#shift-map .atlas-viewport{border-color:#d6a168;box-shadow:0 0 0 2px #ecb67729,0 7px 18px #090f1c8c}
+#shift-map .atlas-land{filter:saturate(1.17) contrast(1.06)}
+#shift-map .atlas-edge{stroke:#d9bd86;stroke-width:4;opacity:.8}
+#shift-map .atlas-edge.lit{stroke:#ffdd91;stroke-width:5;opacity:1;filter:drop-shadow(0 0 2px #f3a848)}
+#shift-map .atlas-pin.current .atlas-medal{background:radial-gradient(circle at 34% 24%,#fff8d2,#ffc56e 62%,#dc8b45 95%);border-color:#fff1b1}
+#shift-map .atlas-badge{top:-3px;right:-5px;width:clamp(11px,4.6cqh,15px);height:clamp(11px,4.6cqh,15px)}
+#shift-map .atlas-badge svg{width:75%;height:75%}
+@container (height < 235px){
+  #shift-grid .atlas-pin small{display:none}
+}
+
+#shift-map #main-continue{border:1px solid #ffe2a6;box-shadow:inset 0 1px #fff3cc,0 3px 0 #805333;font-weight:850}
+@media(orientation:landscape) and (max-height:460px){
+  #main-menu .menu-shell{display:grid;grid-template-columns:clamp(130px,27vw,210px) minmax(0,1fr);grid-template-rows:auto 1fr}
+  #main-menu .menu-hero{grid-column:1;grid-row:1 / -1;align-content:center}
+  #main-menu .menu-tabs{grid-column:2;grid-row:1}
+  #main-menu .menu-panel{grid-column:2;grid-row:2}
+  #main-menu .menu-tabs:has(#tab-leaders[hidden])+.menu-panel{grid-row:1 / -1}
+}
+@media(max-height:460px){
+  #main-menu .menu-kicker,#main-menu .menu-hero p,#shift-map #chapter-copy{display:none}
+  #main-menu .menu-shell{gap:4px}
+  #shift-map{grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px}
+  #shift-map .atlas-pin small{display:none}
+  #shift-map .atlas-sheet h2{font-size:15px}
+  #shift-map .atlas-picker select{font-size:11px;padding-block:0}
+  #shift-map .atlas-badge{width:13px;height:13px}
+}
+</style>
 <section id="main-menu" hidden aria-label="Главное меню">
 <div class="menu-shell">
   <div class="menu-hero"><span class="menu-kicker">Почтовое отделение</span><h1>Ночная почта</h1><p>Разложи посылки. Отправь последний рейс.</p></div>
