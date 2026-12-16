@@ -379,7 +379,7 @@ function tap(i){
 }
 function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}){
   locked=true;
-  setTimeout(()=>{
+  const dispatch=()=>{
     for(const i of indices){
       const shelf=shelfEl(i);
       shelf?.classList.add(bonus?'bonus-dispatch':'is-dispatching');
@@ -396,6 +396,16 @@ function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}
       locked=false;render();persist();check();
       if(releases)shelfEl(rules.s)?.classList.add('seal-release');
     },reducedMotion()?35:315);
+  };
+  setTimeout(()=>{
+    // Reveal only parcels in a confirmed regular shipment. Other shelves stay hidden.
+    const labels=bonus?[]:indices.flatMap(i=>shelves[i].filter(p=>isHidden(p.v)&&!shown.has(p.id)));
+    if(!labels.length)return dispatch();
+    labels.forEach(p=>shown.add(p.id));
+    render();
+    labels.forEach(p=>parcelEl(p.id)?.classList.add('label-reveal'));
+    // Keep the address readable before the loading animation, including reduced-motion mode.
+    setTimeout(dispatch,650);
   },flight);
 }
 function check(){
