@@ -214,81 +214,17 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
   .shelf.is-dispatching .box{opacity:.65}
 }
 </style><link rel="stylesheet" href="./assets/44e74f88ea44f7a6/menu.css">
-<style>
-/* Fit the whole chapter route and its controls in the actual game viewport. */
-#main-menu{overflow:hidden;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
-#main-menu .menu-shell{height:100%;display:flex;flex-direction:column;gap:6px}
-#main-menu .menu-hero{min-height:0;flex:none;margin:0;padding:clamp(6px,1.35dvh,14px) 8px}
-#main-menu .menu-hero h1{font-size:clamp(23px,5.6dvh,40px);margin-bottom:2px}
-#main-menu .menu-kicker{margin-bottom:2px}
-#main-menu .menu-hero p{font-size:clamp(10px,2.1dvh,14px)}
-#main-menu .menu-tabs{flex:none;margin:0}
-#main-menu .menu-tabs button{min-height:clamp(32px,6dvh,44px)}
-#main-menu .menu-panel{min-height:0;flex:1;padding:clamp(5px,1.2dvh,10px)}
-#shift-map{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px}
-#shift-map .atlas-ledger{padding:0 1px 3px}
-#shift-map .map-controls,#shift-map #chapter-copy,#shift-map #main-continue{margin:0}
-#shift-map .map-controls button{min-height:clamp(30px,6dvh,44px);min-width:36px}
-#shift-map #main-continue{min-height:clamp(36px,7dvh,46px)}
-#shift-map .atlas-viewport{width:min(100%,520px);height:100%;min-height:0;overflow:hidden;container-type:size}
-#shift-map #shift-grid{height:100%;max-height:none;aspect-ratio:auto}
-#shift-map #shift-grid .atlas-pin{width:clamp(28px,13cqh,48px);height:clamp(28px,13cqh,48px)}
-#shift-map .atlas-medal strong{font-size:clamp(13px,5.6cqh,24px)}
-#shift-map .atlas-pin small{font-size:clamp(8px,2.9cqh,11px);padding:1px 3px}
-/* A brass-framed night atlas, with the current stop lit like a station lamp. */
-#main-menu .menu-tabs:has(#tab-leaders[hidden]){display:none}
-#main-menu .menu-hero{
-  border-color:#bc8c5c;border-radius:13px;
-  background:linear-gradient(90deg,#1d202b50,#111b2fe8 49%,#14172765),url(./assets/44e74f88ea44f7a6/night-window.jpg) center 46%/cover;
-  box-shadow:inset 0 0 0 2px #fbc17422,0 6px 16px #0a101a80;
-}
-#main-menu .menu-hero h1{color:#ffe8bd;letter-spacing:-.02em}
-#shift-map{
-  border-color:#846345;border-radius:12px;
-  background:radial-gradient(ellipse at 50% 20%,#2d384c,#172335 75%);
-  box-shadow:inset 0 0 0 1px #e7ae6625,0 7px 22px #080f1c7d;
-}
-#shift-map .atlas-kicker{display:flex;align-items:center;gap:4px}
-#shift-map .atlas-kicker::before{content:"✦";color:#ffd18d}
-#shift-map .atlas-sheet h2{color:#fff0d3}
-#shift-map .map-controls button{border:1px solid #a87d59;background:linear-gradient(#3d4860,#202b3d);color:#ffdcac}
-#shift-map .atlas-viewport{border-color:#d6a168;box-shadow:0 0 0 2px #ecb67729,0 7px 18px #090f1c8c}
-#shift-map .atlas-land{filter:saturate(1.17) contrast(1.06)}
-#shift-map .atlas-edge{stroke:#d9bd86;stroke-width:4;opacity:.8}
-#shift-map .atlas-edge.lit{stroke:#ffdd91;stroke-width:5;opacity:1;filter:drop-shadow(0 0 2px #f3a848)}
-#shift-map .atlas-pin.current .atlas-medal{background:radial-gradient(circle at 34% 24%,#fff8d2,#ffc56e 62%,#dc8b45 95%);border-color:#fff1b1}
-#shift-map .atlas-badge{top:-3px;right:-5px;width:clamp(11px,4.6cqh,15px);height:clamp(11px,4.6cqh,15px)}
-#shift-map .atlas-badge svg{width:75%;height:75%}
-@container (height < 235px){
-  #shift-grid .atlas-pin small{display:none}
-}
-
-#shift-map #main-continue{border:1px solid #ffe2a6;box-shadow:inset 0 1px #fff3cc,0 3px 0 #805333;font-weight:850}
-@media(orientation:landscape) and (max-height:460px){
-  #main-menu .menu-shell{display:grid;grid-template-columns:clamp(130px,27vw,210px) minmax(0,1fr);grid-template-rows:auto 1fr}
-  #main-menu .menu-hero{grid-column:1;grid-row:1 / -1;align-content:center}
-  #main-menu .menu-tabs{grid-column:2;grid-row:1}
-  #main-menu .menu-panel{grid-column:2;grid-row:2}
-  #main-menu .menu-tabs:has(#tab-leaders[hidden])+.menu-panel{grid-row:1 / -1}
-}
-@media(max-height:460px){
-  #main-menu .menu-kicker,#main-menu .menu-hero p,#shift-map #chapter-copy{display:none}
-  #main-menu .menu-shell{gap:4px}
-  #shift-map{grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px}
-  #shift-map .atlas-pin small{display:none}
-  #shift-map .atlas-sheet h2{font-size:15px}
-  #shift-map .atlas-picker select{font-size:11px;padding-block:0}
-  #shift-map .atlas-badge{width:13px;height:13px}
-}
-</style>
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/atlas-night-v2.css">
 <section id="main-menu" hidden aria-label="Главное меню">
 <div class="menu-shell">
-  <div class="menu-hero"><span class="menu-kicker">Почтовое отделение</span><h1>Ночная почта</h1><p>Разложи посылки. Отправь последний рейс.</p></div>
+  <div class="menu-hero"><span class="postmark-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m4 8 8 6 8-6M4 16l5-4m6 0 5 4"/></svg></span>
+    <div><span class="menu-kicker">Атлас ночных рейсов</span><h1>Ночная почта</h1><p>От станции до последнего огня.</p></div>
+  </div>
   <div class="menu-tabs" aria-label="Разделы главного меню"><button type="button" id="tab-map" aria-pressed="true">Карта смен</button><button type="button" id="tab-leaders" aria-pressed="false" hidden>Таблица лидеров</button></div>
   <section id="shift-map" class="menu-panel">
-    <div class="atlas-ledger"><span class="atlas-kicker">Почтовый атлас</span><p id="menu-metrics"></p></div>
-    <div class="map-controls"><button type="button" id="page-prev" aria-label="Предыдущие смены">‹</button><div class="atlas-sheet"><h2 id="chapter-title"></h2><label class="atlas-picker"><span class="sr-only">Перейти к главе</span><select id="chapter-jump"></select></label><span id="shift-range"></span></div><button type="button" id="page-next" aria-label="Следующие смены">›</button></div>
-    <p id="chapter-copy"></p><div class="atlas-viewport" tabindex="0" aria-label="Прокручиваемая карта"><div id="shift-grid" role="group" aria-label="Остановки на маршруте"></div></div><button type="button" id="main-continue"></button>
+    <div class="atlas-head"><button type="button" id="page-prev" aria-label="Предыдущая глава">‹</button><div class="atlas-sheet"><h2 id="chapter-title"></h2><div class="atlas-meta"><label class="atlas-picker"><span class="sr-only">Перейти к главе</span><select id="chapter-jump"></select></label><span id="shift-range"></span></div></div><button type="button" id="page-next" aria-label="Следующая глава">›</button></div>
+    <div class="atlas-viewport" aria-label="Карта главы"><div id="shift-grid" role="group" aria-label="Остановки на маршруте"></div></div>
+    <div class="route-footer"><div class="route-summary"><span id="route-now" class="route-now"></span><p id="menu-metrics"></p></div><button type="button" id="main-continue"></button></div>
   </section>
   <section id="leader-panel" class="menu-panel" hidden><h2>Лучшие почтальоны</h2><p id="ranking-status" role="status"></p><ol id="ranking-entries"></ol><div class="map-controls"><button type="button" id="rank-prev" aria-label="Предыдущие места">‹</button><button type="button" id="refresh-ranking">Обновить</button><button type="button" id="rank-next" aria-label="Следующие места">›</button></div></section>
 </div></section>
@@ -311,12 +247,12 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
-import {attachMenu} from './assets/44e74f88ea44f7a6/menu.mjs';
+import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
 import {LOCAL_KEY,OLD_LOCAL_KEY,reconcileProgress,preserveFrontier,gameForShift,continueLevel,shelfRules,timedCheckpoint,pendingForPlayer} from './assets/44e74f88ea44f7a6/progress.mjs';
 import {makeLegacyShift,legacyMoveIssue} from './assets/44e74f88ea44f7a6/legacy-shift.mjs';
 import {platformClient} from './assets/44e74f88ea44f7a6/pikabu-live.mjs';
 import {parcelVisuals} from './assets/44e74f88ea44f7a6/board-visual.mjs';
-import {adSeries,adResult,completionReward,earnsSeal,chapterEnd} from './assets/44e74f88ea44f7a6/rewards-v2.mjs';
+import {adSeries,adResult,completionReward,earnsSeal,chapterEnd,extraShelfSource,normalizeExtraCoupons} from './assets/44e74f88ea44f7a6/rewards-v3.mjs';
 (function(){
 'use strict';
 const FIRST_ENDLESS=CAMPAIGN_LENGTH;
@@ -354,7 +290,7 @@ const $=id=>document.getElementById(id);
 const PLATFORM=platformClient();
 let T=TEXT.ru;
 let rules={n:-1,e:-1,c:-1}, baseShelfCount=0, shiftParcels=0;
-const newSave=()=>({level:0,best:0,undo:0,collect:0,seals:[],sound:true,game:null,parkedFrontier:null,pendingCloud:null,t:0});
+const newSave=()=>({level:0,best:0,undo:0,collect:0,extraCoupons:0,seals:[],sound:true,game:null,parkedFrontier:null,pendingCloud:null,t:0});
 const MAX_SHIFT_LIVES=3;
 let lives=MAX_SHIFT_LIVES;
 let save=newSave(), menu;
@@ -571,8 +507,9 @@ function render(){
   const undoLeft=save.undo+legacyUndos;
   control('undo','undo','Назад',undoLeft?'Бонусов: '+undoLeft:'Реклама ×1',!undoLeft); $('undo').disabled=!history.length||!undoLeft&&!PLATFORM.supportsAd();
   control('collect','check','Собрать',save.collect?'Бонусов: '+save.collect:'Реклама ×3',!save.collect); $('collect').disabled=!collectable().length||save.collect<=0&&!PLATFORM.supportsAd();
-  control('extra',extraUsed?'check':'extra',extraUsed?'Добавлена':'+1 полка',extraUsed?'':'Реклама ×1',!extraUsed);
-  $('extra').disabled=extraUsed||!PLATFORM.supportsAd();
+  const extraSource=extraShelfSource(save.extraCoupons,extraUsed,PLATFORM.supportsAd());
+  control('extra',extraUsed?'check':'extra',extraUsed?'Добавлена':'+1 полка',extraUsed?'':extraSource==='coupon'?'Бонусов: '+save.extraCoupons:'Реклама ×1',extraSource==='ad');
+  $('extra').disabled=extraSource===null;
   control('restart','restart',L('Заново','Restart'),'');
   $('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(save.sound?'<path d="M17 9a4 4 0 0 1 0 6"/>':'<path d="M16 9l6 6M22 9l-6 6"/>')+'</svg>';
   mark();
@@ -667,7 +604,7 @@ function help(){
   if(!legacy&&f.last)lines.push('Город последнего рейса можно собрать заранее, но его полка освободится только после всех остальных.');
   if(!legacy&&f.dual)lines.push('Города двойного рейса должны быть собраны на двух полках одновременно. Их заберёт один фургон.');
   if(!legacy&&(f.short||f.express))lines.push('Низкая полка держит максимум две посылки, полка со звездой принимает только отмеченный город.');
-  lines.push('За первое прохождение каждой сотой смены дают один бонус. «Назад» стоит 1 ролик, «Собрать» — 3 ролика подряд.');
+  lines.push('За первое прохождение каждой сотой смены дают по 2 бонуса: «Назад», «Собрать» и «+1 полка». Если бонусов нет, «Назад» и полка стоят 1 ролик, «Собрать» — 3 ролика подряд.');
   if(chapterEnd(save.level+1))lines.push('Золотая печать: закрой эту смену без бонусов. Печать останется на карте.');
   modal(T.help,lines,[[T.ok,closeModal]]);
 }
@@ -676,7 +613,7 @@ function win(){
   const grant=completionReward(completed,isNew),seal=earnsSeal(completed,usedBonus)&&!save.seals.includes(completed);
   if(seal)save.seals.push(completed);
   if(isNew){
-    save.best=completed;save.undo+=grant.undo;save.collect+=grant.collect;save.parkedFrontier=null;
+    save.best=completed;save.undo+=grant.undo;save.collect+=grant.collect;save.extraCoupons+=grant.extraCoupons;save.parkedFrontier=null;
     const pending=timedCheckpoint({...save,t:Date.now()},PLATFORM.owner());
     if(pending)save.pendingCloud=pending;
   }
@@ -684,7 +621,7 @@ function win(){
   if(isNew)void flushPendingCloud();
 
   const lines=[T.doneText];
-  if(grant.undo||grant.collect)lines.push('Сотая смена: '+[grant.undo&&'+1 «Назад»',grant.collect&&'+1 «Собрать»'].filter(Boolean).join(' и ')+'.');
+  if(grant.undo||grant.collect||grant.extraCoupons)lines.push('Награда за сотую смену: +2 «Назад», +2 «Собрать» и +2 «+1 полка».');
   if(seal)lines.push('Золотая печать за смену без бонусов.');
   modal(T.done,lines,[[T.next,()=>openShift(completed)],['На карту',()=>{locked=false;closeModal();menu.show();},true]],{completed,parcels:shiftParcels,seal});
 }
@@ -693,7 +630,8 @@ function stuck(){
   const buttons=[];
   if(history.length&&(save.undo+legacyUndos>0||PLATFORM.supportsAd()))buttons.push([save.undo+legacyUndos?'Назад':'Назад за 1 ролик',()=>{closeModal();pressUndo();}]);
   if(collectable().length&&(save.collect>0||PLATFORM.supportsAd()))buttons.push([save.collect?'Собрать полку':'Собрать за 3 ролика',()=>{closeModal();pressCollect();}]);
-  if(!extraUsed&&PLATFORM.supportsAd())buttons.push(['+1 полка за ролик',()=>{closeModal();offerAd('extra');}]);
+  const extraSource=extraShelfSource(save.extraCoupons,extraUsed,PLATFORM.supportsAd());
+  if(extraSource)buttons.push([extraSource==='coupon'?'+1 полка за бонус':'+1 полка за ролик',()=>{closeModal();pressExtra();}]);
   buttons.push(['Заново',()=>start(false),true],['На карту',()=>{closeModal();menu.show();},true]);
   modal(T.stuck,['Попробуй применить бонус или начать эту смену заново.'],buttons);
 }
@@ -731,7 +669,7 @@ function finishAd(run,result){
   if(updated.status==='waiting'){pendingAd=updated;drawAd();return;}
   pendingAd=null;closeModal();
   if(updated.status!=='earned'){toast(result==='unavailable'?'Реклама недоступна. Бонус не начислен.':'Серия прервана. Бонус не начислен.');return;}
-  if(run.kind==='extra'){locked=false;addShelf();return;}
+  if(run.kind==='extra'){locked=false;addShelf('ad');return;}
   save[run.kind]++;render();persist();toast('Бонус '+adLabel[run.kind]+' начислен.');
 }
 function undo(){
@@ -779,15 +717,24 @@ function collect(c){
   shelves.forEach((s,i)=>{if(canTake(i,rules,shipped))s.forEach(p=>{if(city(p)===c||i===partner||cascade.includes(i))parcelEl(p.id)?.classList.add('bonus-parcel');});});
   animateSend([anchor,...new Set([partner,...cascade].filter(i=>i>=0&&i!==anchor))],0,()=>{shelves=next;},{bonus:true,count});
 }
-function addShelf(){
+function pressExtra(){
+  if(locked||pendingAd||adOpen)return;
+  const source=extraShelfSource(save.extraCoupons,extraUsed,PLATFORM.supportsAd());
+  if(source==='coupon')addShelf('coupon');else if(source==='ad')offerAd('extra');
+}
+function addShelf(source){
   if(extraUsed||locked)return;
+  if(source==='coupon'){
+    if(save.extraCoupons<=0)return;
+    save.extraCoupons--;
+  }else if(source!=='ad')return;
   extraUsed=true;usedBonus=true;shelves.push([]);selected=-1;render();persist();
 }
 $('board').addEventListener('pointerdown',e=>{ const s=e.target.closest('.shelf'); if(s) tap(+s.dataset.i); });
 $('undo').onclick=pressUndo;
 $('collect').onclick=pressCollect;
 $('show-map').onclick=()=>{if(!locked){selected=-1;mark();menu.show();}};
-$('extra').onclick=()=>{if(!extraUsed)offerAd('extra');};
+$('extra').onclick=pressExtra;
 $('restart').onclick=()=>{ if(!locked) start(false) };
 $('help').onclick=()=>{if(!locked)help()};
 $('music').onclick=()=>{
@@ -817,8 +764,9 @@ async function boot(){
   document.documentElement.lang='ru';document.title='Ночная почта';
   const cloudOld=await PLATFORM.init();
   save=reconcileProgress({localNew:readLocal(),localOld:readLocal(OLD_LOCAL_KEY),cloudOld,defaults:newSave(),makeLegacyShift});
+  save.extraCoupons=normalizeExtraCoupons(save.extraCoupons);
   if(save.game&&(!Array.isArray(save.game.shelves)||!Array.isArray(save.game.history)||!Array.isArray(save.game.shown)||!Number.isSafeInteger(save.game.shipped)))save.game=null;
-  menu=attachMenu({progress:()=>({best:save.best,undo:save.undo,collect:save.collect,seals:save.seals,active:continueLevel(save)}),openShift,milestones:MILESTONES,practice:false,ranking:false});
+  menu=attachMenu({progress:()=>({best:save.best,undo:save.undo,collect:save.collect,extraCoupons:save.extraCoupons,seals:save.seals,active:continueLevel(save)}),openShift,milestones:MILESTONES,practice:false,ranking:false});
   menu.show();PLATFORM.ready();void flushPendingCloud();
 }
 boot();
