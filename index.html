@@ -239,7 +239,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="card"></div></div>
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
 <script type="module">
-import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts.mjs';
+import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-transit-v3.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu.mjs';
 import {LOCAL_KEY,OLD_LOCAL_KEY,reconcileProgress,preserveFrontier,gameForShift,continueLevel,shelfRules,timedCheckpoint,pendingForPlayer} from './assets/44e74f88ea44f7a6/progress.mjs';
 import {makeLegacyShift,legacyMoveIssue} from './assets/44e74f88ea44f7a6/legacy-shift.mjs';
@@ -335,7 +335,7 @@ function start(resume){
   const old=resume?gameForShift(save,save.level):null;
   legacy=old?.legacy===true;
   legacyUndos=legacy&&Number.isSafeInteger(old.legacyUndos)?Math.max(0,old.legacyUndos):0;
-  layoutRev=legacy?SHIFT_REVISION:(old?(old.revision??SHIFT_REVISION):SHIFT_REVISION);
+  layoutRev=legacy?SHIFT_REVISION:(old?(old.revision??2):SHIFT_REVISION);
   const shift=legacy?makeLegacyShift(save.level):makeShift(save.level,false,layoutRev);baseShelfCount=shift.b.length;shiftParcels=shift.b.reduce((n,x)=>n+x.length,0);
   rules=shelfRules(shift.r,shiftParcels/CAP);
   const changed=layoutRev===1&&(rules.last>=0||rules.dual.length>0||shift.b.some(s=>s.some(isRibbon)));
