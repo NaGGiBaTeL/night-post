@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-first-route-v2">
+<meta charset="utf-8"><meta name="application-version" content="night-post-colour-v1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
 <link rel="preload" as="image" href="./assets/44e74f88ea44f7a6/mail-van.webp">
@@ -279,6 +279,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="card"></div></div>
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/first-route-v1.css">
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/night-colour-v1.css">
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
@@ -296,7 +297,7 @@ const CAP=4, SAVE=LOCAL_KEY;
 const introLabels={fragile:'Хрупкие',heavy:'Тяжёлые',transit:'Транзит',sealed:'Пломба',hidden:'Скрытые',priority:'Заказ',short:'Макс. 2',express:'Экспресс',ribbon:'Парные',last:'Последний',dual:'Двойной',combo:'Два правила',ribbonDouble:'Две пары'};
 const MILESTONES={...Object.fromEntries(Object.entries(INTRO).filter(([id])=>introLabels[id]).map(([id,n])=>[n,introLabels[id]])),[CAMPAIGN_LENGTH+1]:'∞'};
 const messages={shortShelf:'На низкой полке только два места',expressShelf:'Эта полка только для города: ',heavyBottom:'Тяжёлую посылку можно поставить только на пустую полку',fragile:'Над хрупкой посылкой может быть только одна обычная',fragilePair:'На две хрупкие посылки подряд нельзя поставить ничего',sealed:'Пломба откроется после первой отправки',transitFull:'В транзитной ячейке только одно место',ribbonCapacity:'Парным посылкам нужно два места',priority:'Первым должен уехать город: '};
-const COLORS=['#d9483b','#2f7fd1','#2e9e68','#8a55c4','#e08a1e','#c9418c','#168f96'];
+const COLORS=['#b73650','#2c62b0','#24794f','#7145ab','#9c5412','#a93478','#126d84'];
 const ICONS=[ // лист, якорь, звезда, гора, рыба, ключ, луна
  'M12 2C6 6 4 11 6 16l-3 5 1.5 1 3-5c6 2 12-3 12-15C17 3 14 3 12 2z',
  'M12 2a3 3 0 0 0-1.2 5.7V9H8v2.4h2.8v8C8 19 6 17 5.500 14.500L8 14l-4-4-2 5h1c1 4 5 7 9 7s8-3 9-7h1l-2-5-4 4 2.500.5c-.5 2.500-2.500 4.500-5.300 4.900v-8H16V9h-2.800V7.700A3 3 0 0 0 12 2zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z',
@@ -505,7 +506,7 @@ function boxHTML(items,top){
   const tag=linked?'<span class="parcel-size" aria-label="Занимает два места">×2</span>':k===1?GLASS:k===2?WEIGHT:'';
   const base=linked?' is-double':k===1?' f':k===2?' h':'';
   if(concealed)return '<div class="box s'+base+'"'+attrs+'>?'+tag+'</div>';
-  return '<div class="box'+base+(shipped===0&&rules.p===c?' urgent':'')+'"'+attrs+'><span class="stamp" style="background:'+COLORS[c]+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[c]+'"/></svg></span><span class="town">'+T.towns[c]+'</span>'+tag+'</div>';
+  return '<div class="box'+base+(shipped===0&&rules.p===c?' urgent':'')+'"'+attrs+' data-town="'+c+'"><span class="stamp" style="background:'+COLORS[c]+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[c]+'"/></svg></span><span class="town">'+T.towns[c]+'</span>'+tag+'</div>';
 }
 const SEAL_HARDWARE='<span class="seal-bands" aria-hidden="true"><i></i><i></i><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="7" width="8" height="6" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 1 1 5 0v2m-2.5 2v2"/></svg></b></span>';
 const TRANSIT_HARDWARE='<span class="tray-insignia" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4h14v-4"/></svg></span>';
@@ -853,5 +854,3 @@ boot();
 })();
 </script>
 </html>
-
-
