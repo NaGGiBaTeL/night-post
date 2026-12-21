@@ -1,0 +1,44 @@
+/* Interaction effects are paint-only: no input lock or timing changes. */
+#app .nav-controls button,#app .audio-controls button,#app .dispatch-controls button{--badge:#fdd690;--wash:#dea06843;--rim:#d7ac85}
+#app :is(#help,#collect){--badge:#aef2c9;--wash:#7fd2b54e;--rim:#99cbb8}
+#app :is(#sound,#extra){--badge:#9de8ef;--wash:#65c7e64b;--rim:#85b7cf}
+#app :is(#music,#restart){--badge:#fac3f3;--wash:#cb88d84c;--rim:#d098c9}
+#app :is(.nav-controls,.audio-controls) button{display:grid;place-items:center;position:relative;
+ border-color:var(--rim);background:radial-gradient(ellipse at 29% 15%,var(--wash),transparent 82%),linear-gradient(150deg,#594363,#2c2a4b)}
+#app :is(.nav-controls,.audio-controls) button .ui-icon{width:24px;height:24px;color:var(--badge);filter:drop-shadow(0 1px 1px #211931)}
+#app #music[aria-pressed=true]{background:linear-gradient(155deg,#8c568b,#4e335d);border-color:#f1ace8}
+#app #sound[aria-pressed=false] .ui-icon{color:#c3bacc}
+#app .dispatch-controls .control-icon{background:radial-gradient(ellipse at 30% 14%,var(--wash),#272743);
+ color:var(--badge);border-color:var(--rim);box-shadow:inset 0 1px 2px #f4cba724,0 1px 2px #21193188}
+#app .dispatch-controls .control-icon .ui-icon{width:81%;height:81%}
+#app .dispatch-controls button:disabled .control-icon{color:#aaa4c1;border-color:#857c9e;background:#3a3753}
+.ui-icon{display:block;flex:none}.ui-icon .ink-fill{stroke:none;fill:currentColor;opacity:.24}
+#app .postal-preview-sparks,#main-menu .postal-preview-sparks{position:absolute;inset:0;pointer-events:none;z-index:0}
+.postal-preview-sparks{background:radial-gradient(circle at 22% 25%,#ffd487 0 1.6px,transparent 2.4px),
+ radial-gradient(circle at 77% 33%,#f2c9fc 0 1.7px,transparent 2.4px),
+ radial-gradient(circle at 87% 68%,#9eeed3 0 1.6px,transparent 2.4px),
+ radial-gradient(circle at 34% 72%,#ffd48a 0 1.5px,transparent 2.4px),
+ radial-gradient(circle at 64% 16%,#f8cbff 0 1.6px,transparent 2.4px);opacity:.46}
+#board .shelf.sel:not(.is-dispatching)::after,#board .shelf.is-dispatching::after,#board .shelf.bonus-dispatch::after{
+ content:"";position:absolute;z-index:2;inset:0;pointer-events:none;border-radius:inherit;opacity:0}
+#board .shelf.sel:not(.is-dispatching)::after{
+ background:radial-gradient(circle at 15% 30%,#ffda87 0 2px,transparent 3px),radial-gradient(circle at 88% 14%,#f0c1ff 0 2px,transparent 3px),radial-gradient(circle at 78% 53%,#a7f5d6 0 1.5px,transparent 2px)}
+#board .shelf.is-dispatching::after,#board .shelf.bonus-dispatch::after{
+ background:radial-gradient(circle at 18% 21%,#ffe39e 0 2px,transparent 4px),radial-gradient(circle at 82% 18%,#f5bbeb 0 2px,transparent 4px),
+ radial-gradient(circle at 70% 42%,#9cefd6 0 2px,transparent 4px),radial-gradient(circle at 29% 64%,#fbbfaa 0 2px,transparent 4px),
+ linear-gradient(149deg,#fbd68b44,transparent 50%,#73dfd341);outline:2px solid #ffdc8c}
+#dispatch-ledger .tally-ding{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+ .postal-preview-sparks{animation:post-lantern 5.2s ease-in-out infinite alternate}
+ #board .shelf.sel:not(.is-dispatching)::after{animation:post-pick .42s ease-out both}
+ #board .shelf.is-dispatching::after,#board .shelf.bonus-dispatch::after{animation:post-send .36s ease-out both}
+ #dispatch-ledger .tally-ding{animation:post-tally .5s ease-out both}
+ #main-menu:not([hidden]) #shift-grid .atlas-pin.here .atlas-medal{animation:post-station .46s .08s ease-out both}
+ #modal.on #card.shift-receipt .receipt-confetti{animation:post-finale .78s ease-out both}
+ @keyframes post-lantern{from{opacity:.33}to{opacity:.84}}
+ @keyframes post-pick{0%{opacity:0;transform:translateY(4px) scale(.93)}40%{opacity:.95}100%{opacity:0;transform:translateY(-13px) scale(1.05)}}
+ @keyframes post-send{0%{opacity:0;transform:scale(.97)}45%{opacity:.96}100%{opacity:0;transform:translateY(-10px) scale(1.025)}}
+ @keyframes post-tally{35%{transform:translateY(-1px) scale(1.11);color:#abf8d3;text-shadow:0 0 9px #8cebc3}100%{transform:none}}
+ @keyframes post-station{0%{filter:brightness(.72);scale:.86}58%{filter:brightness(1.23);scale:1.07}100%{filter:none;scale:1}}
+ @keyframes post-finale{0%{opacity:0;scale:.52;translate:0 8px}40%{opacity:1}100%{opacity:.56;scale:1.15;translate:0 -4px}}
+}
