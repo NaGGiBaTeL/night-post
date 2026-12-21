@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-colour-v1">
+<meta charset="utf-8"><meta name="application-version" content="night-post-folio-v1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
 <link rel="preload" as="image" href="./assets/44e74f88ea44f7a6/mail-van.webp">
@@ -249,7 +249,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 </style>
 <section id="main-menu" hidden aria-label="Главное меню">
 <div class="menu-shell">
-  <div class="menu-hero"><span class="postmark-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m4 8 8 6 8-6M4 16l5-4m6 0 5 4"/></svg></span>
+  <div class="menu-hero"> <span class="postal-scene" aria-hidden="true"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></span><span class="postmark-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m4 8 8 6 8-6M4 16l5-4m6 0 5 4"/></svg></span>
     <div><span class="menu-kicker">Атлас ночных рейсов</span><h1>Ночная почта</h1><p>От станции до последнего огня.</p></div>
   </div>
   <div class="menu-tabs" aria-label="Разделы главного меню"><button type="button" id="tab-map" aria-pressed="true">Карта смен</button><button type="button" id="tab-leaders" aria-pressed="false" hidden>Таблица лидеров</button></div>
@@ -262,12 +262,14 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 </div></section>
 <div id="app" hidden>
   <header>
+     <span class="postal-scene" aria-hidden="true"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></span>
     <span class="window-rain" aria-hidden="true"></span>
     <div class="nav-controls"><button id="show-map" aria-label="В главное меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></button><button id="help" aria-label="Как играть">?</button></div>
     <h1><span id="level"></span><small id="goal"></small><span id="shift-lives" role="status"></span></h1>
     <div class="audio-controls"><button id="sound" aria-label="Звук"></button><button id="music" aria-label="Музыка" aria-pressed="false">♪</button></div>
   </header>
   <div id="first-mail-tip" role="status" hidden></div>
+  <div id="dispatch-ledger"><span aria-hidden="true">✦ &nbsp; Ведомость рейса</span><span id="dispatch-count">Отправлено: 0</span></div>
   <main id="board"></main>
   <footer class="dispatch-controls" aria-label="Управление сменой">
     <button id="undo"></button>
@@ -280,6 +282,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/first-route-v1.css">
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/night-colour-v1.css">
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-folio-v1.css">
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
@@ -558,6 +561,7 @@ function render(){
   $('board').innerHTML=html+'</div><div id="toast" role="status"></div>';
   $('level').textContent=T.level+' '+(save.level+1)+(save.level>=FIRST_ENDLESS?' · ∞':'');
   $('goal').textContent=T.goal;
+  $('dispatch-count').textContent='Отправлено: '+Math.min(shipped*CAP,shiftParcels)+' / '+shiftParcels;
   const notices=[];
   if(shipped===0&&rules.p>=0)notices.push('Сначала: '+T.towns[rules.p]);
   if(rules.last>=0)notices.push('Последний рейс: '+T.towns[rules.last]);
@@ -628,7 +632,7 @@ function modal(title,lines,buttons,receipt=null){
   const number=receipt?String(receipt.completed).padStart(2,'0'):'';
   const slip=receipt?'<div class="receipt-band" aria-hidden="true"><div class="receipt-aurora"></div><div class="receipt-confetti"></div><div class="receipt-picture"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></div><div class="receipt-stamp">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
   const totals=receipt?'<div class="receipt-totals">'+L('Посылок отправлено','Parcels dispatched')+' <b>'+receipt.parcels+'</b></div>':'';
-  card.innerHTML=slip+'<h2 id="modal-title">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+totals;
+  card.innerHTML=(receipt?slip:'<div class="postcard-band" aria-hidden="true"> <span class="postal-scene" aria-hidden="true"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></span></div>')+'<h2 id="modal-title">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+totals;
   buttons.forEach(([label,fn,alt])=>{ const b=document.createElement('button'); b.textContent=label; if(alt) b.className='alt'; b.onclick=fn; $('card').appendChild(b); });
   $('modal').classList.add('on');
   if(receipt) card.querySelector('button')?.focus({preventScroll:true});
