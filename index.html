@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-product-rc1"><meta name="theme-color" content="#292443">
+<meta charset="utf-8"><meta name="application-version" content="night-post-product-classic-v1"><meta name="theme-color" content="#101827">
 <link rel="icon" type="image/svg+xml" href="./assets/44e74f88ea44f7a6/mail-stamp-v1.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ночная почта</title>
@@ -290,10 +290,9 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <div id="parcel-ghost" aria-hidden="true" hidden></div>
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/first-route-v1.css">
-<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/night-colour-v1.css">
-<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-folio-v1.css">
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-folio-classic-v1.css">
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-motion-v1.css">
-<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/product-polish-v1.css">
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/product-polish-classic-v1.css">
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
@@ -313,7 +312,7 @@ const MUSIC_KEY=PRODUCT_PREVIEW?'night-post-product-preview-music-v1':'night-mai
 const introLabels={fragile:'Хрупкие',heavy:'Тяжёлые',transit:'Транзит',sealed:'Пломба',hidden:'Скрытые',priority:'Заказ',short:'Макс. 2',express:'Экспресс',ribbon:'Парные',last:'Последний',dual:'Двойной',combo:'Два правила',ribbonDouble:'Две пары'};
 const MILESTONES={...Object.fromEntries(Object.entries(INTRO).filter(([id])=>introLabels[id]).map(([id,n])=>[n,introLabels[id]])),[CAMPAIGN_LENGTH+1]:'∞'};
 const messages={shortShelf:'На низкой полке только два места',expressShelf:'Эта полка только для города: ',heavyBottom:'Тяжёлую посылку можно поставить только на пустую полку',fragile:'Над хрупкой посылкой может быть только одна обычная',fragilePair:'На две хрупкие посылки подряд нельзя поставить ничего',sealed:'Пломба откроется после первой отправки',transitFull:'В транзитной ячейке только одно место',ribbonCapacity:'Парным посылкам нужно два места',priority:'Первым должен уехать город: '};
-const COLORS=['#b73650','#2c62b0','#24794f','#7145ab','#9c5412','#a93478','#126d84'];
+const COLORS=['#d9483b','#2f7fd1','#2e9e68','#8a55c4','#e08a1e','#c9418c','#168f96'];
 const ICONS=[ // лист, якорь, звезда, гора, рыба, ключ, луна
  'M12 2C6 6 4 11 6 16l-3 5 1.5 1 3-5c6 2 12-3 12-15C17 3 14 3 12 2z',
  'M12 2a3 3 0 0 0-1.2 5.7V9H8v2.4h2.8v8C8 19 6 17 5.500 14.500L8 14l-4-4-2 5h1c1 4 5 7 9 7s8-3 9-7h1l-2-5-4 4 2.500.5c-.5 2.500-2.500 4.500-5.300 4.900v-8H16V9h-2.800V7.700A3 3 0 0 0 12 2zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z',

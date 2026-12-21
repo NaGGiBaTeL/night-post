@@ -1,0 +1,28 @@
+/* Illustrated accents without replacing the original Night Post palette. */
+#main-menu .menu-hero{position:relative;isolation:isolate;min-height:clamp(82px,13.2dvh,119px);padding-inline:13px 15%;overflow:hidden}
+#main-menu .menu-hero>div,#main-menu .menu-hero .postmark-icon{position:relative;z-index:1}
+#main-menu .menu-hero .postmark-icon{transform:rotate(-8deg)}
+.postal-scene{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.postal-scene::after{content:"";position:absolute;inset:6px;border:1px dashed #ffce834f;border-radius:inherit;pointer-events:none}
+.postal-scene img{position:absolute;width:clamp(46px,16%,104px);height:auto;right:4%;bottom:3%;z-index:1;filter:drop-shadow(0 3px 4px #101827)}
+#app>header{overflow:hidden;margin-top:7px;min-height:clamp(87px,14dvh,121px)}
+#app>header .postal-scene img{right:7%;width:clamp(34px,14%,87px);bottom:4%;opacity:.9}
+#app>header h1{position:relative;z-index:1}
+#app>header :is(.nav-controls,.audio-controls){position:relative;z-index:2}
+#dispatch-ledger{width:min(calc(100% - 16px),700px);display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:4px 11px;margin:6px 0 0;border:1px solid #98694c;border-radius:8px;background:#1d2739;color:#ffeed6;flex:0 0 auto;
+ font:750 clamp(9px,2.4vw,12px)/1.15 system-ui;letter-spacing:.025em}
+#dispatch-ledger #dispatch-count{color:#ffce83;font-variant-numeric:tabular-nums}
+#card .postcard-band{position:relative;margin:-22px -22px 10px;height:65px;overflow:hidden;border-bottom:1px dashed #98694c;pointer-events:none}
+#card .postcard-band .postal-scene{z-index:0;background:#27354a url(./night-window.jpg) center 52%/cover}
+#card .postcard-band .postal-scene img{width:63px}
+@media(max-height:500px){
+ #main-menu .menu-hero{min-height:65px}
+ #app>header{min-height:64px;margin-top:3px}
+ #dispatch-ledger{margin-top:3px;padding-block:2px}
+ #card .postcard-band{height:47px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .postal-scene img{animation:folio-arrival .48s ease-out both}
+ @keyframes folio-arrival{from{transform:translateX(-11px);opacity:.28}to{transform:translateX(0);opacity:1}}
+}
