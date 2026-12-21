@@ -1,0 +1,23 @@
+#main-menu.first-route-menu .route-footer #main-continue{min-height:44px;background:linear-gradient(115deg,#ffd478,#efa445);color:#322116;border-color:#ffe8a2;font-size:1.04rem;box-shadow:0 3px 14px #f4a84652}
+#first-mail-tip{margin:4px 8px 0;padding:5px 8px;background:#28213e;border:1px solid #e6bc76aa;border-radius:8px;color:#ffe9ba;text-align:center;font-size:clamp(.72rem,2.7vw,.92rem);line-height:1.3}
+#first-mail-tip[hidden]{display:none}
+#board .shelf.first-pick,#board .shelf.first-drop{outline:2px solid #ffdc80;outline-offset:-2px;box-shadow:0 0 11px #ffc55b8a}
+#board .shelf.first-pick .box:last-child{filter:brightness(1.22)}
+#board .shelf.first-drop{outline-color:#a8f3d9;box-shadow:0 0 12px #82ead1a0}
+#card.shift-receipt{color:#fff3dc;border-color:#f6cb84;background:radial-gradient(ellipse at 38% 0,#3b3265 0,#20213e 45%,#221a2d 100%);box-shadow:0 0 32px #ffa64735,0 18px 60px #080718ab}
+#card.shift-receipt .receipt-band{isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#78587c,#38386d 42%,#774856);border-color:#e4b677;min-height:clamp(74px,18vh,126px)}
+.receipt-aurora,.receipt-confetti{position:absolute;inset:0;pointer-events:none}
+.receipt-aurora{background:repeating-linear-gradient(142deg,transparent 0 21px,#f8cf9724 21px 23px,transparent 23px 42px),radial-gradient(ellipse at 30% 42%,#ffb96a86,transparent 65%)}
+.receipt-confetti{background:radial-gradient(circle at 8% 30%,#ffc567 0 2px,transparent 3px),radial-gradient(circle at 18% 71%,#e0c3ff 0 2px,transparent 3px),radial-gradient(circle at 35% 15%,#fda88f 0 2px,transparent 3px),radial-gradient(circle at 49% 35%,#ffd980 0 2px,transparent 3px),radial-gradient(circle at 65% 78%,#e6ade9 0 2px,transparent 3px),radial-gradient(circle at 84% 14%,#fdd677 0 2px,transparent 3px);animation:night-confetti .65s ease-out both}
+#card.shift-receipt .receipt-picture{z-index:1;animation:night-drive .64s cubic-bezier(.15,.55,.31,1) both}
+#card.shift-receipt .receipt-stamp{z-index:2;background:#326d64;color:#f4ffd8;border-color:#ffe098;box-shadow:0 0 16px #75ebbe62;animation:night-stamp .48s .12s cubic-bezier(.21,1.34,.38,1) both}
+#card.shift-receipt h2{color:#ffdc81;text-shadow:0 2px 7px #000b}
+#card.shift-receipt button:not(.alt){background:linear-gradient(112deg,#ffdf81,#f9ae56);color:#35221c;font-weight:800;min-height:42px}
+@keyframes night-drive{from{transform:translateX(-22%) rotate(-5deg);opacity:.28}to{transform:translateX(0) rotate(0);opacity:1}}
+@keyframes night-stamp{from{scale:1.67;opacity:0}to{scale:1;opacity:1}}
+@keyframes night-confetti{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#card.shift-receipt :is(.receipt-picture,.receipt-stamp,.receipt-confetti){animation:none}}
+#card.shift-receipt :is(p,.receipt-kicker){color:#f5ddb6}
+#card.shift-receipt button.alt{background:#383451;border-color:#9286bb;color:#f8edff}
+#modal.on #card.shift-receipt .receipt-stamp{animation:night-stamp .48s .12s cubic-bezier(.21,1.34,.38,1) both}
+@media(prefers-reduced-motion:reduce){#modal.on #card.shift-receipt .receipt-stamp{animation:none}}

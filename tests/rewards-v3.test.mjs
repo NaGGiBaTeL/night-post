@@ -36,6 +36,7 @@ test('the real win entrypoint grants coupons only on first-time frontier clear, 
   save:{level:99,best:100,undo:3,collect:5,extraCoupons:0,seals:[],parkedFrontier:null},
   completionReward,earnsSeal:()=>false, usedBonus:false, shelves:[],history:[],
   store(){}, flushPendingCloud(){}, timedCheckpoint(){}, PLATFORM:{owner:()=>null},
+  milestone(){}, $(){return {classList:{toggle(){}}};},
   modal(...args){ctx.receipt=args[1];}, T:{doneText:'ok'}, shiftParcels:12,
  });
  vm.runInContext(code('function win(){','function stuck(){')+'win();',ctx);

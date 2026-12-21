@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="application-version" content="night-post-first-route-v1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
 <link rel="preload" as="image" href="./assets/44e74f88ea44f7a6/mail-van.webp">
@@ -267,6 +267,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
     <h1><span id="level"></span><small id="goal"></small><span id="shift-lives" role="status"></span></h1>
     <div class="audio-controls"><button id="sound" aria-label="Звук"></button><button id="music" aria-label="Музыка" aria-pressed="false">♪</button></div>
   </header>
+  <div id="first-mail-tip" role="status" hidden></div>
   <main id="board"></main>
   <footer class="dispatch-controls" aria-label="Управление сменой">
     <button id="undo"></button>
@@ -277,12 +278,15 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 </div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="card"></div></div>
 <audio id="ambience" src="./assets/44e74f88ea44f7a6/night-shift.mp3" preload="none" loop></audio>
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/first-route-v1.css">
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
 import {LOCAL_KEY,OLD_LOCAL_KEY,reconcileProgress,preserveFrontier,gameForShift,continueLevel,shelfRules,timedCheckpoint,pendingForPlayer} from './assets/44e74f88ea44f7a6/progress.mjs';
 import {makeLegacyShift,legacyMoveIssue} from './assets/44e74f88ea44f7a6/legacy-shift.mjs';
-import {platformClient} from './assets/44e74f88ea44f7a6/pikabu-live.mjs';
+import {platformClient,isPikabu} from './assets/44e74f88ea44f7a6/pikabu-live.mjs';
+import {firstMailEnabled,firstMailHint} from './assets/44e74f88ea44f7a6/first-mail-v1.mjs';
+import {routeMeasure,routeSender} from './assets/44e74f88ea44f7a6/route-measure-v1.mjs';
 import {parcelVisuals} from './assets/44e74f88ea44f7a6/board-visual.mjs';
 import {adSeries,adResult,completionReward,earnsSeal,chapterEnd,extraShelfSource,normalizeExtraCoupons} from './assets/44e74f88ea44f7a6/rewards-v3.mjs';
 (function(){
@@ -324,7 +328,19 @@ let T=TEXT.ru;
 let rules={n:-1,e:-1,c:-1}, baseShelfCount=0, shiftParcels=0;
 const newSave=()=>({level:0,best:0,undo:0,collect:0,extraCoupons:0,seals:[],sound:true,game:null,parkedFrontier:null,pendingCloud:null,t:0});
 const MAX_SHIFT_LIVES=3;
-let lives=MAX_SHIFT_LIVES;
+let lives=MAX_SHIFT_LIVES, firstMail=false, firstForgiven=false;
+let metricsEligible=false, hintKey='', hintValue=null;
+const routeSenderClient=routeSender();
+const measure=routeMeasure({enabled:()=>isPikabu(document.referrer,location.search),onEvent:routeSenderClient.record});
+function milestone(event){if(metricsEligible&&save.level<3&&save.level===save.best)measure(event,save.level+1);}
+async function tryRewarded(kind){
+  const step=save.level<3?save.level+1:0;
+  measure('ad_'+kind+'_request',step,{once:false});
+  let result='unavailable';
+  try{result=await PLATFORM.rewarded();}catch{}
+  measure('ad_'+kind+'_'+result,step,{once:false});
+  return result;
+}
 let save=newSave(), menu;
 let shelves=[],history=[],shipped=0,extraUsed=false,usedBonus=false,selected=-1,locked=false,shown=new Set(),pendingAd=null,layoutRev=SHIFT_REVISION,legacy=false,legacyUndos=0;
 
@@ -363,7 +379,7 @@ function store(){
   try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}
 }
 function persist(){
-  save.game={format:2,revision:layoutRev,legacy,legacyUndos,level:save.level,shelves:snapshot(),extraUsed,usedBonus,shown:[...shown],shipped,history,lives};
+  save.game={format:2,revision:layoutRev,legacy,legacyUndos,level:save.level,shelves:snapshot(),extraUsed,usedBonus,shown:[...shown],shipped,history,lives,...(firstMail?{firstMail:true,firstForgiven}:null)};
   if(save.level===save.best)save.parkedFrontier=null;
   store();
 }
@@ -386,8 +402,10 @@ function start(resume){
   if(g){shelves=restore(g.shelves);extraUsed=g.extraUsed;shown=new Set(g.shown);history=g.history;shipped=g.shipped;usedBonus=g.usedBonus===undefined?true:!!g.usedBonus;}
   else{let id=0;shelves=shift.b.map(s=>s.map(v=>({id:id++,v})));extraUsed=false;shown=new Set();history=[];shipped=0;usedBonus=false;}
   lives=Number.isInteger(g?.lives)?Math.min(MAX_SHIFT_LIVES,Math.max(0,g.lives)):MAX_SHIFT_LIVES;
-  selected=-1;locked=false;acceptingShelfTaps=false;pendingShelfTaps.length=0;
-  closeModal();render();persist();
+  firstMail=firstMailEnabled({level:save.level,best:save.best,legacy,old:g});
+  firstForgiven=g?.firstForgiven===true||save.firstForgiven===true;
+  selected=-1;locked=false;acceptingShelfTaps=false;pendingShelfTaps.length=0; hintKey='';
+  closeModal();render();persist();milestone('shift_start');
   if(lives===0)loseShift();else if(!shelves.some(s=>s.length))check();
 }
 const boardValues=()=>shelves.map(s=>s.map(p=>p.v));
@@ -414,7 +432,14 @@ function tap(i){
   }
   if(selected<0){if(shelves[i].length){if(!canTake(i,rules,shipped)){signal(i,'sealed');return;}selected=i;beep(520,.07);mark();}return;}
   if(selected===i){selected=-1;mark();return;}
-  const reason=why(selected,i);if(reason){signal(i,reason);loseLife();return;}
+  const reason=why(selected,i);if(reason){
+    signal(i,reason);
+    if(firstMail&&!firstForgiven){
+      firstForgiven=save.firstForgiven=true;persist();
+      toast('Первый промах без штрафа. Пустая полка или тот же город.');
+    }else loseLife();
+    return;
+  }
   const origin=selected, group=movingGroup(origin), visualBefore=parcelEl(group[0].id).getBoundingClientRect();
   shelves[origin].splice(-group.length);shelves[i].push(...group);selected=-1;
   const uncovered=movingGroup(origin).filter(p=>isHidden(p.v)&&!shown.has(p.id));
@@ -441,7 +466,9 @@ function animateSend(indices,flight,remove,{bonus=false,count=indices.length}={}
       });
       singleVan.forEach((i,j)=>{if(j===0)van(i);else setTimeout(()=>{if(!$('app').hidden)van(i);},j*125);});
       const releases=shipped===0&&count>0&&rules.s>=0;
+      const firstDispatch=shipped===0&&count>0;
       remove();shipped+=count;
+      if(firstDispatch)milestone('first_dispatch');
       acceptingShelfTaps=false;locked=false;render();persist();check();
       if(releases)shelfEl(rules.s)?.classList.add('seal-release');
       // Replay taps in order against the post-shipment board and its current rules.
@@ -526,7 +553,7 @@ function render(){
     const parcels=parcelVisuals(s);
     html+='<div class="shelf'+type+'" data-i="'+i+'">'+(sealed?SEAL_HARDWARE:transit?TRANSIT_HARDWARE:'')+(badge?'<span class="shelf-note">'+badge+'</span>':'')+parcels.map((p,j)=>boxHTML(p,j===parcels.length-1&&!sealed)).join('')+'</div>';
   });
-  $('board').innerHTML=html+'</div><div id="toast"></div>';
+  $('board').innerHTML=html+'</div><div id="toast" role="status"></div>';
   $('level').textContent=T.level+' '+(save.level+1)+(save.level>=FIRST_ENDLESS?' · ∞':'');
   $('goal').textContent=T.goal;
   const notices=[];
@@ -547,9 +574,21 @@ function render(){
   mark();
 }
 function mark(){
+  const tip=$('first-mail-tip'), guide=firstMail&&shipped===0&&!locked;
+  tip.hidden=!guide;
+  let hint=null;
+  if(guide){
+    const board=boardValues(), key=JSON.stringify([board,selected]);
+    if(key!==hintKey){hintKey=key;hintValue=firstMailHint(board,rules,shipped,selected);}
+    hint=hintValue;
+    const message=selected<0?'1. Возьми верхнюю посылку с подсвеченной полки.':hint?'2. Поставь посылку на подсвеченную полку.':'Поставь на пустую полку или на посылку того же города.';
+    if(tip.textContent!==message)tip.textContent=message;
+  }
   document.querySelectorAll('.shelf').forEach(el=>{
     const i=+el.dataset.i;
     el.classList.toggle('sel',i===selected);
+    el.classList.toggle('first-pick',!!hint&&selected<0&&hint[0]===i);
+    el.classList.toggle('first-drop',!!hint&&selected>=0&&hint[1]===i);
     el.classList.toggle('valid-drop',selected>=0&&selected!==i&&!why(selected,i));
   });
 }
@@ -585,7 +624,7 @@ function modal(title,lines,buttons,receipt=null){
   const card=$('card');
   card.classList.toggle('shift-receipt',!!receipt);
   const number=receipt?String(receipt.completed).padStart(2,'0'):'';
-  const slip=receipt?'<div class="receipt-band"><div class="receipt-picture"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></div><div class="receipt-stamp" aria-hidden="true">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
+  const slip=receipt?'<div class="receipt-band" aria-hidden="true"><div class="receipt-aurora"></div><div class="receipt-confetti"></div><div class="receipt-picture"><img alt="" src="./assets/44e74f88ea44f7a6/mail-van.webp"></div><div class="receipt-stamp">'+icon('check')+'</div></div><div class="receipt-kicker">'+L('ПОЧТОВАЯ КВИТАНЦИЯ','POSTAL RECEIPT')+' · № '+number+'</div>':'';
   const totals=receipt?'<div class="receipt-totals">'+L('Посылок отправлено','Parcels dispatched')+' <b>'+receipt.parcels+'</b></div>':'';
   card.innerHTML=slip+'<h2 id="modal-title">'+title+'</h2>'+lines.map(l=>'<p>'+l+'</p>').join('')+totals;
   buttons.forEach(([label,fn,alt])=>{ const b=document.createElement('button'); b.textContent=label; if(alt) b.className='alt'; b.onclick=fn; $('card').appendChild(b); });
@@ -594,6 +633,7 @@ function modal(title,lines,buttons,receipt=null){
 }
 function closeModal(){ $('modal').classList.remove('on'); }
 function loseLife(){
+  if(lives===MAX_SHIFT_LIVES)milestone('first_life_lost');
   lives=Math.max(0,lives-1);
   renderLives();persist();
   if(lives===0)loseShift();
@@ -615,7 +655,7 @@ async function reviveShift(){
   adOpen=true;audioSync();
   $('card').querySelectorAll('button').forEach(b=>b.disabled=true);
   let result='unavailable';
-  try{result=await PLATFORM.rewarded();}catch{}finally{adOpen=false;audioSync();}
+  try{result=await tryRewarded('continue');}finally{adOpen=false;audioSync();}
   if(result!=='rewarded'){
     loseShift(result==='closed'?'Ролик не досмотрен. Жизнь не восстановилась.':'Реклама недоступна. Попробуй ещё раз.');
     return;
@@ -645,14 +685,16 @@ function win(){
   const grant=completionReward(completed,isNew),seal=earnsSeal(completed,usedBonus)&&!save.seals.includes(completed);
   if(seal)save.seals.push(completed);
   if(isNew){
+    milestone('shift_complete');
     save.best=completed;save.undo+=grant.undo;save.collect+=grant.collect;save.extraCoupons+=grant.extraCoupons;save.parkedFrontier=null;
     const pending=timedCheckpoint({...save,t:Date.now()},PLATFORM.owner());
     if(pending)save.pendingCloud=pending;
   }
   shelves=[];history=[];save.game=null;store();
-  if(isNew)void flushPendingCloud();
+  if(isNew){$('main-menu').classList.toggle('first-route-menu',save.best===0);void flushPendingCloud();}
 
   const lines=[T.doneText];
+  if(completed===1)lines.push('Первый рейс готов! На карте открылась смена 2.');
   if(grant.undo||grant.collect||grant.extraCoupons)lines.push('Награда за сотую смену: +2 «Назад», +2 «Собрать» и +2 «+1 полка».');
   if(seal)lines.push('Золотая печать за смену без бонусов.');
   modal(T.done,lines,[[T.next,()=>openShift(completed)],['На карту',()=>{locked=false;closeModal();menu.show();},true]],{completed,parcels:shiftParcels,seal});
@@ -692,7 +734,8 @@ async function watchAd(run){
   adOpen=true;audioSync();locked=true;
   const card=$('card');
   card.querySelectorAll('button').forEach(b=>b.disabled=true);
-  try{finishAd(run,await PLATFORM.rewarded());}
+  try{finishAd(run,await (run.kind==='extra'?tryRewarded('shelf'):PLATFORM.rewarded()));}
+  catch{finishAd(run,'unavailable');}
   finally{adOpen=false;locked=false;audioSync();}
 }
 function finishAd(run,result){
@@ -799,7 +842,11 @@ async function boot(){
   save.extraCoupons=normalizeExtraCoupons(save.extraCoupons);
   if(save.game&&(!Array.isArray(save.game.shelves)||!Array.isArray(save.game.history)||!Array.isArray(save.game.shown)||!Number.isSafeInteger(save.game.shipped)))save.game=null;
   menu=attachMenu({progress:()=>({best:save.best,undo:save.undo,collect:save.collect,extraCoupons:save.extraCoupons,seals:save.seals,active:continueLevel(save)}),openShift,milestones:MILESTONES,practice:false,ranking:false});
-  menu.show();PLATFORM.ready();void flushPendingCloud();
+  metricsEligible=save.best===0||save.measureFirstRoute===true;
+  if(metricsEligible)save.measureFirstRoute=true;
+  $('main-menu').classList.toggle('first-route-menu',save.best===0);
+  menu.show();if(metricsEligible&&save.best===0)measure('menu_seen',0);
+  PLATFORM.ready();void flushPendingCloud();void routeSenderClient.flush();
 }
 boot();
 })();
