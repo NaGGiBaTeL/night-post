@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-first-route-v1">
+<meta charset="utf-8"><meta name="application-version" content="night-post-first-route-v2">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ночная почта</title>
 <link rel="preload" as="image" href="./assets/44e74f88ea44f7a6/mail-van.webp">
@@ -286,7 +286,7 @@ import {LOCAL_KEY,OLD_LOCAL_KEY,reconcileProgress,preserveFrontier,gameForShift,
 import {makeLegacyShift,legacyMoveIssue} from './assets/44e74f88ea44f7a6/legacy-shift.mjs';
 import {platformClient,isPikabu} from './assets/44e74f88ea44f7a6/pikabu-live.mjs';
 import {firstMailEnabled,firstMailHint} from './assets/44e74f88ea44f7a6/first-mail-v1.mjs';
-import {routeMeasure,routeSender} from './assets/44e74f88ea44f7a6/route-measure-v1.mjs';
+import {routeMeasure,routeSender} from './assets/44e74f88ea44f7a6/route-measure-v2.mjs';
 import {parcelVisuals} from './assets/44e74f88ea44f7a6/board-visual.mjs';
 import {adSeries,adResult,completionReward,earnsSeal,chapterEnd,extraShelfSource,normalizeExtraCoupons} from './assets/44e74f88ea44f7a6/rewards-v3.mjs';
 (function(){
@@ -331,6 +331,7 @@ const MAX_SHIFT_LIVES=3;
 let lives=MAX_SHIFT_LIVES, firstMail=false, firstForgiven=false;
 let metricsEligible=false, hintKey='', hintValue=null;
 const routeSenderClient=routeSender();
+addEventListener('online',()=>void routeSenderClient.flush());
 const measure=routeMeasure({enabled:()=>isPikabu(document.referrer,location.search),onEvent:routeSenderClient.record});
 function milestone(event){if(metricsEligible&&save.level<3&&save.level===save.best)measure(event,save.level+1);}
 async function tryRewarded(kind){
@@ -842,8 +843,8 @@ async function boot(){
   save.extraCoupons=normalizeExtraCoupons(save.extraCoupons);
   if(save.game&&(!Array.isArray(save.game.shelves)||!Array.isArray(save.game.history)||!Array.isArray(save.game.shown)||!Number.isSafeInteger(save.game.shipped)))save.game=null;
   menu=attachMenu({progress:()=>({best:save.best,undo:save.undo,collect:save.collect,extraCoupons:save.extraCoupons,seals:save.seals,active:continueLevel(save)}),openShift,milestones:MILESTONES,practice:false,ranking:false});
-  metricsEligible=save.best===0||save.measureFirstRoute===true;
-  if(metricsEligible)save.measureFirstRoute=true;
+  metricsEligible=save.best===0||save.measureFirstRouteV2===true;
+  if(metricsEligible)save.measureFirstRouteV2=true;
   $('main-menu').classList.toggle('first-route-menu',save.best===0);
   menu.show();if(metricsEligible&&save.best===0)measure('menu_seen',0);
   PLATFORM.ready();void flushPendingCloud();void routeSenderClient.flush();
