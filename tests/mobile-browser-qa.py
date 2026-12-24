@@ -58,7 +58,20 @@ with sync_playwright() as pw:
   # Separate fresh context for explicit invalid placement + lives + restart after failed revive.
   ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=True,is_mobile=True,reduced_motion='reduce');ctx.route('**/*',route);ctx.add_init_script(mock);p=ctx.new_page();p.goto(base+'?platform=pikabu');p.locator('#main-continue').wait_for();p.locator('#main-continue').tap();tap(p,0);tap(p,1);
   check(f'{w}: explicit illegal placement gives first forgiveness and red feedback',state(p)['lives']=='Жизни: 3 из 3' and p.locator('.shelf[data-i="1"].placement-error').count()==1 and 'Без штрафа' in p.locator('#toast').inner_text())
-  for _ in range(3):tap(p,1)
+  check(f'{w}: forgiven miss clears selection and highlights',state(p)['selected'] is None and not p.locator('.legal-drop-target,.drop-hover,.drop-hover-invalid').count())
+  for _ in range(6):tap(p,1)
+  check(f'{w}: repeated taps on the bad shelf do not cost lives',state(p)['lives']=='Жизни: 3 из 3' and state(p)['selected'] is None)
+  tap(p,0);tap(p,1)
+  check(f'{w}: deliberately reselecting and missing costs one life and deselects',state(p)['lives']=='Жизни: 2 из 3' and state(p)['selected'] is None and 'Выбери посылку снова' in p.locator('#toast').inner_text())
+  for _ in range(6):tap(p,1)
+  check(f'{w}: further repeated taps cannot drain remaining lives',state(p)['lives']=='Жизни: 2 из 3' and state(p)['selected'] is None)
+  # Drag wrong source to target: clear floating parcel and drag highlights on release.
+  cdp=ctx.new_cdp_session(p);a=center(p,0);b=center(p,1);drag(cdp,*a,*b)
+  check(f'{w}: invalid drag costs one life and clears selection/ghost',state(p)['lives']=='Жизни: 1 из 3' and state(p)['selected'] is None and not p.locator('#parcel-ghost').is_visible() and not p.locator('.drop-hover,.drop-hover-invalid').count())
+  # A fresh legal move remains available and does not cost a life.
+  tap(p,1);tap(p,2)
+  check(f'{w}: legal reselect and move still works',state(p)['lives']=='Жизни: 1 из 3' and len(state(p)['boxes'][2])==1)
+  tap(p,0);tap(p,1)
   p.get_by_role('button',name='Реклама: продолжить').wait_for();p.evaluate('window.adMode="unavailable"');p.get_by_role('button',name='Реклама: продолжить').tap();p.wait_for_function('document.querySelector("#card").innerText.includes("Реклама недоступна")');check(f'{w}: failed revive stays non-rewarding, restart is primary',p.locator('#card button').first.inner_text()=='Начать заново' and 'Реклама недоступна' in p.locator('#card').inner_text())
   p.get_by_role('button',name='На карту',exact=True).tap();p.locator('#main-continue').wait_for();check(f'{w}: failed revive permits free map exit',p.locator('#main-menu').is_visible())
   p.locator('#main-continue').tap();p.get_by_role('button',name='Реклама: продолжить').wait_for();p.evaluate('window.adMode="closed"');p.get_by_role('button',name='Реклама: продолжить').tap();p.wait_for_function('document.querySelector("#card").innerText.includes("Ролик не досмотрен")');p.get_by_role('button',name='Начать заново').tap();check(f'{w}: failed revive permits free restart and restores three lives',state(p)['lives']=='Жизни: 3 из 3')

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-mobile-ux-v2"><meta name="theme-color" content="#101827">
+<meta charset="utf-8"><meta name="application-version" content="night-post-mobile-ux-v3"><meta name="theme-color" content="#101827">
 <link rel="icon" type="image/svg+xml" href="./assets/44e74f88ea44f7a6/mail-stamp-v1.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ночная почта</title>
@@ -455,11 +455,13 @@ function tap(i){
   if(selected<0){if(shelves[i].length){if(!canTake(i,rules,shipped)){signal(i,'sealed');return;}selected=i;beep(520,.07);mark();}return;}
   if(selected===i){selected=-1;mark();return;}
   const reason=why(selected,i);if(reason){
+    // Require a fresh selection after every invalid placement, including the forgiven first miss.
+    selected=-1;pendingShelfTaps.length=0;clearGesture();mark();
     signal(i,reason);
     if(firstMail&&!firstForgiven){
       firstForgiven=save.firstForgiven=true;persist();
-      toast(($('toast')?.textContent||'Неверное место')+' · Без штрафа (первый промах).');
-    }else {toast(($('toast')?.textContent||'Неверное место')+' · −1 жизнь.');loseLife();}
+      toast(($('toast')?.textContent||'Неверное место')+' · Без штрафа (первый промах). Выбери посылку снова.');
+    }else {toast(($('toast')?.textContent||'Неверное место')+' · −1 жизнь. Выбери посылку снова.');loseLife();}
     return;
   }
   const origin=selected, group=movingGroup(origin), visualBefore=parcelEl(group[0].id).getBoundingClientRect();
