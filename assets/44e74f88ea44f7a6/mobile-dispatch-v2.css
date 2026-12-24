@@ -1,0 +1,18 @@
+/* Keep the classic palette. Expanded touch tolerance is calculated in JS;
+   these treatments make legal placements and feedback clear without overlays. */
+#board{touch-action:pinch-zoom}
+#board .shelf.legal-drop-target{outline:2px solid #ffdb9a;outline-offset:-2px;box-shadow:inset 0 0 12px #ffce8325,0 0 5px #ffce8355}
+#board .shelf.legal-drop-target.drop-hover{outline:3px solid #d6ffe8;outline-offset:-3px;box-shadow:inset 0 0 15px #8fefbc45,0 0 14px #7fdfb37d}
+#board .shelf.placement-error{outline:2px solid #ffb7a5;outline-offset:-3px;box-shadow:inset 0 0 13px #d8644b60,0 0 8px #f4a38c77}
+#board .shelf.drop-hover-invalid{outline:2px dashed #ffaca8;outline-offset:-3px}
+#toast:not(:empty){font-weight:750;line-height:1.3;min-height:36px;font-size:clamp(11px,3vw,14px);padding:4px 8px;align-items:center}
+#card.shift-receipt .next-route{margin:8px 0;padding:8px 10px;border:1px solid #c1915b80;border-radius:8px;text-align:left;background:#10182755;display:grid;gap:4px;color:#ffeed6}
+.next-route-kicker{font:800 9px/1.1 system-ui;letter-spacing:.13em;color:#ffce83}
+.next-route strong{font:850 clamp(13px,3.8vw,16px)/1.15 system-ui}
+.next-route-towns{font-size:clamp(11px,3.2vw,13px);color:#f5ddb6}
+.next-route-progress{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;font-size:11px}
+.next-route-progress b{font-size:11px;color:#ffce83}.next-route-progress small{font-size:11px;grid-column:1/-1;color:#f5ddb6}
+.next-route-progress progress{grid-column:1/-1;width:100%;height:5px;border:0;border-radius:8px;appearance:none;background:#101827;overflow:hidden}
+.next-route-progress progress::-webkit-progress-bar{background:#101827}.next-route-progress progress::-webkit-progress-value{background:#ffce83}.next-route-progress progress::-moz-progress-bar{background:#ffce83}
+@media(max-height:650px){#card.shift-receipt .receipt-band{min-height:62px;padding-block:4px;margin-bottom:7px}#card.shift-receipt .receipt-picture img{width:88px}#card.shift-receipt p{margin-block:5px;font-size:13px}#card.shift-receipt .next-route{padding:6px 8px;margin:6px 0}#card.shift-receipt button{margin-top:8px}}
+#board .shelf.first-drop.legal-drop-target:not(.placement-error){outline-color:#a8f3d9;box-shadow:0 0 12px #82ead1a0}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="application-version" content="night-post-product-classic-v1"><meta name="theme-color" content="#101827">
+<meta charset="utf-8"><meta name="application-version" content="night-post-mobile-ux-v2"><meta name="theme-color" content="#101827">
 <link rel="icon" type="image/svg+xml" href="./assets/44e74f88ea44f7a6/mail-stamp-v1.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ночная почта</title>
@@ -293,6 +293,7 @@ background-size:55px 20px,83px 33px;background-position:0 0,17px 7px;opacity:.29
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-folio-classic-v1.css">
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/postal-motion-v1.css">
 <link rel="stylesheet" href="./assets/44e74f88ea44f7a6/product-polish-classic-v1.css">
+<link rel="stylesheet" href="./assets/44e74f88ea44f7a6/mobile-dispatch-v2.css">
 <script type="module">
 import {makeShift,moveIssue,dispatchReady,readyDispatches,bundleFrom,isRibbon,isHidden,canTake,shiftRules,SHIFT_REVISION,CAMPAIGN_LENGTH,MILESTONES as INTRO} from './assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 import {attachMenu} from './assets/44e74f88ea44f7a6/menu-night-v2.mjs';
@@ -302,6 +303,8 @@ import {platformClient,isPikabu} from './assets/44e74f88ea44f7a6/pikabu-live.mjs
 import {firstMailEnabled,firstMailHint} from './assets/44e74f88ea44f7a6/first-mail-v1.mjs';
 import {routeMeasure,routeSender} from './assets/44e74f88ea44f7a6/route-measure-v2.mjs';
 import {isDrag,shelfStep,shelfLabel} from './assets/44e74f88ea44f7a6/dispatch-input-v1.mjs';
+import {shelfTarget,nextRouteProgress} from './assets/44e74f88ea44f7a6/mobile-dispatch-v2.mjs';
+import {region,CHAPTER_LEN} from './assets/44e74f88ea44f7a6/atlas-night-v2.mjs';
 import {parcelVisuals} from './assets/44e74f88ea44f7a6/board-visual.mjs';
 import {adSeries,adResult,completionReward,earnsSeal,chapterEnd,extraShelfSource,normalizeExtraCoupons} from './assets/44e74f88ea44f7a6/rewards-v3.mjs';
 (function(){
@@ -366,7 +369,7 @@ const city=p=>Math.floor((p.v%100)/3), kind=p=>(p.v%100)%3;
 // ---------- звук ----------
 let ac=null, adOpen=false, platformPause=false;
 const pendingShelfTaps=[];
-let acceptingShelfTaps=false, keyboardShelf=0, gesture=null, modalReturn=null, modalEscape=null;
+let acceptingShelfTaps=false, keyboardShelf=0, gesture=null, modalReturn=null, modalEscape=null, suppressModalClick=null;
 let musicOn=false,musicUnlocked=false;
 try{musicOn=localStorage.getItem(MUSIC_KEY)==='on'}catch{}
 function musicSync(){
@@ -441,7 +444,7 @@ function hasMoves(){
 function signal(i,reason){
   const town=T.towns[reason==='priority'?rules.p:rules.c];
   toast((messages[reason]||T[reason]||'Сюда нельзя поставить посылку')+(['priority','expressShelf'].includes(reason)?town:''));
-  beep(150,.15,'square');const el=shelfEl(i);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  beep(150,.15,'square');const el=shelfEl(i);if(el){el.classList.remove('shake','placement-error');void el.offsetWidth;el.classList.add('shake','placement-error');setTimeout(()=>el.classList.remove('placement-error'),1000);}
 }
 function tap(i){
   if(!shelves[i]||$('modal').classList.contains('on'))return;
@@ -455,8 +458,8 @@ function tap(i){
     signal(i,reason);
     if(firstMail&&!firstForgiven){
       firstForgiven=save.firstForgiven=true;persist();
-      toast('Первый промах без штрафа. Пустая полка или тот же город.');
-    }else loseLife();
+      toast(($('toast')?.textContent||'Неверное место')+' · Без штрафа (первый промах).');
+    }else {toast(($('toast')?.textContent||'Неверное место')+' · −1 жизнь.');loseLife();}
     return;
   }
   const origin=selected, group=movingGroup(origin), visualBefore=parcelEl(group[0].id).getBoundingClientRect();
@@ -635,7 +638,10 @@ function mark(){
     el.setAttribute('aria-pressed',String(i===selected));
     el.classList.toggle('first-pick',!!hint&&selected<0&&hint[0]===i);
     el.classList.toggle('first-drop',!!hint&&selected>=0&&hint[1]===i);
-    el.classList.toggle('valid-drop',selected>=0&&selected!==i&&!why(selected,i));
+    const legal=selected>=0&&selected!==i&&!why(selected,i);
+    el.classList.toggle('valid-drop',legal);
+    // Visibility only: keep the original legal move engine authoritative.
+    el.classList.toggle('legal-drop-target',legal);
   });
 }
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -712,9 +718,9 @@ function loseShift(message=''){
   const supported=PLATFORM.supportsAd();
   const lines=[supported?'Жизни закончились. Начни смену заново или верни одну жизнь за рекламу.':'Жизни закончились. Можно повторить смену или вернуться к карте.'];
   if(message)lines.push(message);
-  const actions=[['Начать заново',()=>{if(!adOpen)start(false);},supported],
+  const actions=[['Начать заново',()=>{if(!adOpen)start(false);},supported&&!message],
     ['На карту',()=>{if(!adOpen){closeModal({restore:false});locked=false;menu.show();}},true]];
-  if(supported)actions.unshift(['Реклама: продолжить',reviveShift]);
+  if(supported){const adAction=['Реклама: продолжить',reviveShift,!!message];if(message)actions.splice(1,0,adAction);else actions.unshift(adAction);}
   modal('Смена не пройдена',lines,actions);
   $('card').querySelector('button')?.focus({preventScroll:true});
 }
@@ -726,7 +732,7 @@ async function reviveShift(){
   let result='unavailable';
   try{result=await tryRewarded('continue');}finally{adOpen=false;audioSync();}
   if(result!=='rewarded'){
-    loseShift(result==='closed'?'Ролик не досмотрен. Жизнь не восстановилась.':'Реклама недоступна. Попробуй ещё раз.');
+    loseShift(result==='closed'?'Ролик не досмотрен. Жизнь не восстановилась.':'Реклама недоступна. Начни заново или вернись к карте; можно повторить попытку позже.');
     return;
   }
   lives=1;usedBonus=true;locked=false;closeModal();render();persist();check();
@@ -767,12 +773,18 @@ function win(){
   if(isNew){$('main-menu').classList.toggle('first-route-menu',save.best===0);void flushPendingCloud();}
 
   const lines=[T.doneText];
-  if(completed===1)lines.push('Первый рейс готов! На карте открылась смена 2.');
+  if(completed===1&&isNew)lines.push('Первый рейс готов!');
   if(grant.undo||grant.collect||grant.extraCoupons)lines.push('Награда за сотую смену: +2 «Назад», +2 «Собрать» и +2 «+1 полка».');
   if(seal)lines.push('Золотая печать за смену без бонусов.');
-  modal(T.done,lines,[[T.next,()=>openShift(completed)],['На карту',()=>{locked=false;closeModal();menu.show();},true]],{completed,parcels:shiftParcels,seal});
+  const next=nextRouteProgress(completed,save.best,CAMPAIGN_LENGTH,CHAPTER_LEN);
+  const nextRegion=region(next.page)[0];
+  // The first follow-up shift has no hidden labels; no future concealed labels are disclosed.
+  const towns=completed===1&&isNew?[...new Set(makeShift(completed).b.flat().map(v=>T.towns[Math.floor((v%100)/3)]))]:[];
+  const progress=next.chapterEnd>0?'<div class="next-route-progress"><span>Глава '+(next.page+1)+' · '+next.done+' / '+CHAPTER_LEN+'</span><b>Смена '+next.chapterEnd+'</b><progress max="'+CHAPTER_LEN+'" value="'+next.done+'" aria-label="Прогресс главы"></progress><small>Золотая печать: пройти последнюю смену главы без бонусов.</small></div>':'<small>Открыт бесконечный маршрут.</small>';
+  const preview='<section class="next-route" aria-label="Следующий рейс"><span class="next-route-kicker">СЛЕДУЮЩИЙ РЕЙС</span><strong>Смена '+next.shift+' · '+nextRegion+'</strong>'+(towns.length?'<span class="next-route-towns">Города: '+towns.join(' · ')+'</span>':'')+progress+'</section>';
+  modal(T.done,lines,[[T.next,()=>openShift(completed)],['На карту',()=>{locked=false;closeModal();menu.show();},true]],{completed,parcels:shiftParcels,seal},{body:preview});
 }
-function stuck(){
+function stuck(adMessage=''){
   if(locked||$('app').hidden||hasMoves()||!shelves.some(s=>s.length)||$('modal').classList.contains('on'))return;
   const buttons=[];
   if(history.length&&(save.undo+legacyUndos>0||PLATFORM.supportsAd()))buttons.push([save.undo+legacyUndos?'Назад':'Назад за 1 ролик',()=>{closeModal();pressUndo();}]);
@@ -780,7 +792,8 @@ function stuck(){
   const extraSource=extraShelfSource(save.extraCoupons,extraUsed,PLATFORM.supportsAd());
   if(extraSource)buttons.push([extraSource==='coupon'?'+1 полка за бонус':'+1 полка за ролик',()=>{closeModal();pressExtra();}]);
   buttons.push(['Заново',()=>start(false),true],['На карту',()=>{closeModal();menu.show();},true]);
-  modal(T.stuck,['Попробуй применить бонус или начать эту смену заново.'],buttons);
+  if(adMessage){buttons.sort((a,b)=>a[0]==='Заново'?-1:b[0]==='Заново'?1:0);buttons[0][2]=false;}
+  modal(T.stuck,[...(adMessage?[adMessage]:[]),'Попробуй применить бонус или начать эту смену заново.'],buttons);
 }
 function pressUndo(){
   if(locked||!history.length)return;
@@ -816,7 +829,13 @@ function finishAd(run,result){
   const updated=adResult(run,result);
   if(updated.status==='waiting'){pendingAd=updated;drawAd();return;}
   pendingAd=null;closeModal();
-  if(updated.status!=='earned'){toast(result==='unavailable'?'Реклама недоступна. Бонус не начислен.':'Серия прервана. Бонус не начислен.');return;}
+  if(updated.status!=='earned'){
+    const message=result==='unavailable'?'Реклама недоступна. Бонус не начислен.':'Серия прервана. Бонус не начислен.';
+    toast(message+' Можно играть дальше.');
+    // When the ad was chosen from a no-moves modal, return to its free exits.
+    queueMicrotask(()=>{if(!locked&&!adOpen&&!$('app').hidden&&!hasMoves()&&shelves.some(s=>s.length))stuck(message);});
+    return;
+  }
   if(run.kind==='extra'){locked=false;addShelf('ad');return;}
   save[run.kind]++;render();persist();toast('Бонус '+adLabel[run.kind]+' начислен.');
 }
@@ -880,18 +899,38 @@ function addShelf(source){
 }
 $('board').addEventListener('pointerdown',e=>{
   if(e.button>0||(e.pointerType&&!e.isPrimary)||gesture||$('modal').classList.contains('on'))return;
-  const el=e.target.closest('.shelf');if(!el)return;
-  const i=+el.dataset.i, couldDrag=!!e.pointerType&&!locked&&selected<0&&shelves[i]?.length&&canTake(i,rules,shipped);
-  focusShelf(i);tap(i);
-  if(couldDrag&&selected===i)gesture={id:e.pointerId,i,x:e.clientX,y:e.clientY,moved:false};
+  const i=pointShelf(e.clientX,e.clientY,e.pointerType,locked);if(i===null)return;
+  const prior=selected;focusShelf(i);
+  // Queue a deliberate direct tap during dispatch, but never expand an unknown future target.
+  if(locked){tap(i);return;}
+  // Picking is immediate; placement waits until release on the same target. This prevents a finger slipping onto another shelf from costing a life.
+  if(prior<0){tap(i);if(selected===i)gesture={id:e.pointerId,i,x:e.clientX,y:e.clientY,moved:false,mode:'pick',pointer:e.pointerType};}
+  else{gesture={id:e.pointerId,i,x:e.clientX,y:e.clientY,moved:false,mode:prior===i?'repick':'place',pointer:e.pointerType,source:prior};}
 });
+// A pointer-up that opens a loss dialog can be followed by a compatibility
+// click at the same finger position. Never let that click press a new button.
+document.addEventListener('pointerdown',()=>{suppressModalClick=null;},true);
+document.addEventListener('click',e=>{
+  const previous=suppressModalClick;suppressModalClick=null;
+  if(previous&&e.detail>0&&e.timeStamp-previous.time<800&&Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<25){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+function commitPointerTap(i,e){
+  tap(i);
+  if($('modal').classList.contains('on'))suppressModalClick={x:e.clientX,y:e.clientY,time:e.timeStamp};
+}
 function focusShelf(index){
   if(!shelves[index])return;
   keyboardShelf=index;
   $('board').querySelectorAll('.shelf').forEach(el=>el.tabIndex=+el.dataset.i===index?0:-1);
   shelfEl(index)?.focus({preventScroll:true});
 }
-function hoveredShelf(x,y){return document.elementFromPoint(x,y)?.closest('#board .shelf');}
+function pointShelf(x,y,pointer,exactOnly=false){
+  const board=$('board'),bounds=board.getBoundingClientRect();
+  if(x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return null;
+  const rects=[...board.querySelectorAll('.shelf')].map(el=>{const r=el.getBoundingClientRect();return {index:+el.dataset.i,left:r.left,right:r.right,top:r.top,bottom:r.bottom};});
+  const allowed=i=>!locked&&(selected>=0?i===selected||!why(selected,i):shelves[i]?.length&&canTake(i,rules,shipped));
+  return shelfTarget(rects,x,y,allowed,!exactOnly&&(pointer==='touch'||pointer==='pen')?12:0);
+}
 function clearGesture(){
   const previous=gesture;gesture=null;
   if(previous&&$('board').hasPointerCapture?.(previous.id))$('board').releasePointerCapture(previous.id);
@@ -901,7 +940,8 @@ function clearGesture(){
 document.addEventListener('pointermove',e=>{
   const g=gesture;
   if(!g||e.pointerId!==g.id)return;
-  if(locked||selected!==g.i||$('modal').classList.contains('on')){clearGesture();return;}
+  if(locked||selected!==(g.mode==='place'?g.source:g.i)||$('modal').classList.contains('on')){clearGesture();return;}
+  if(g.mode==='place'){if(isDrag(g.x,g.y,e.clientX,e.clientY))g.moved=true;return;}
   if(!g.moved){
     if(!isDrag(g.x,g.y,e.clientX,e.clientY))return;
     g.moved=true;
@@ -919,21 +959,25 @@ document.addEventListener('pointermove',e=>{
     ghost.hidden=false;$('board').dataset.dragging='true';
   }
   $('parcel-ghost').style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,calc(-100% - 13px))';
-  const target=hoveredShelf(e.clientX,e.clientY);
+  const target=pointShelf(e.clientX,e.clientY,g.pointer);
   $('board').querySelectorAll('.drop-hover,.drop-hover-invalid').forEach(el=>el.classList.remove('drop-hover','drop-hover-invalid'));
-  if(target&&+target.dataset.i!==g.i)target.classList.add(why(g.i,+target.dataset.i)?'drop-hover-invalid':'drop-hover');
+  if(target!==null&&target!==g.i)shelfEl(target)?.classList.add(why(g.i,target)?'drop-hover-invalid':'drop-hover');
 });
 document.addEventListener('pointerup',e=>{
   const g=gesture;if(!g||g.id!==e.pointerId)return;
-  const target=g.moved?hoveredShelf(e.clientX,e.clientY):null;
+  const target=pointShelf(e.clientX,e.clientY,g.pointer);
   clearGesture();
-  if(!g.moved||locked||selected!==g.i)return;
-  if(target&&+target.dataset.i!==g.i){focusShelf(+target.dataset.i);tap(+target.dataset.i);}
-  else{selected=-1;mark();}
+  if(locked)return;
+  if(g.mode==='place'){if(!g.moved&&target===g.i&&selected===g.source){focusShelf(target);commitPointerTap(target,e);}return;}
+  if(selected!==g.i)return;
+  if(!g.moved){if(g.mode==='repick'&&target===g.i){selected=-1;mark();}return;}
+  if(target!==null&&target!==g.i){focusShelf(target);commitPointerTap(target,e);}
+  else if(target===g.i){selected=-1;mark();}
+  else{toast('Перенос не выполнен. Выбери подсвеченную полку.');mark();}
 });
 document.addEventListener('pointercancel',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
-  clearGesture();selected=-1;mark();
+  clearGesture();mark();
 });
 $('board').addEventListener('click',e=>{
   if(e.detail!==0)return;
@@ -975,7 +1019,7 @@ $('music').onclick=()=>{
 };
 document.addEventListener('pointerdown',()=>{ if(!musicUnlocked){ musicUnlocked=true; if(musicOn)musicSync(); } },{once:true});
 $('sound').onclick=()=>{ save.sound=!save.sound; audioSync(); if(!locked&&shelves.length)render(); if(!$('app').hidden&&shelves.length&&!locked)persist();else store(); };
-addEventListener('resize',()=>{if(shelves.length&&!$('app').hidden&&!locked)render();});
+addEventListener('resize',()=>{if(shelves.length&&!$('app').hidden&&!locked){clearGesture();render();}});
 
 // ---------- запуск ----------
 async function flushPendingCloud(){

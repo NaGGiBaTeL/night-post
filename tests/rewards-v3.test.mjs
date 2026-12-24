@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {completionReward,extraShelfSource,normalizeExtraCoupons,adSeries,adResult} from '../assets/44e74f88ea44f7a6/rewards-v3.mjs';
+import {nextRouteProgress} from '../assets/44e74f88ea44f7a6/mobile-dispatch-v2.mjs';
+import {region,CHAPTER_LEN} from '../assets/44e74f88ea44f7a6/atlas-night-v2.mjs';
+import {CAMPAIGN_LENGTH} from '../assets/44e74f88ea44f7a6/shifts-fragile-v4.mjs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const code=(first,next)=>html.slice(html.indexOf(first),html.indexOf(next));
+const code=(first,next)=>{const a=html.indexOf(first),b=html.indexOf(next,a);assert.ok(a>=0&&b>a,'entrypoint markers missing');return html.slice(a,b);};
 const zero={undo:0,collect:0,extraCoupons:0};
 const two={undo:2,collect:2,extraCoupons:2};
 
@@ -34,12 +37,12 @@ test('older saves initialize the coupon counter to zero without changing accumul
 test('the real win entrypoint grants coupons only on first-time frontier clear, not retroactively',()=>{
  let ctx=vm.createContext({
   save:{level:99,best:100,undo:3,collect:5,extraCoupons:0,seals:[],parkedFrontier:null},
-  completionReward,earnsSeal:()=>false, usedBonus:false, shelves:[],history:[],
+  completionReward,nextRouteProgress,region,CHAPTER_LEN,CAMPAIGN_LENGTH,earnsSeal:()=>false, usedBonus:false, shelves:[],history:[],
   store(){}, flushPendingCloud(){}, timedCheckpoint(){}, PLATFORM:{owner:()=>null},
   milestone(){}, $(){return {classList:{toggle(){}}};},
   modal(...args){ctx.receipt=args[1];}, T:{doneText:'ok'}, shiftParcels:12,
  });
- vm.runInContext(code('function win(){','function stuck(){')+'win();',ctx);
+ vm.runInContext(code('function win(){','function stuck(')+'win();',ctx);
  assert.equal(ctx.save.extraCoupons,0);
  assert.equal(ctx.save.undo,3);
  assert.equal(ctx.save.collect,5);
